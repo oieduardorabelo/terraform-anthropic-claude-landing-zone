@@ -1,0 +1,25 @@
+{
+  "workspace_roles": ["workspace_admin", "workspace_developer", "workspace_restricted_developer", "workspace_user"],
+  "spend_scope_values": ["user", "workspace", "none"],
+  "tiers": {
+    "sandbox": {
+      "display_color": "#22c55e",
+      "allowed_workspace_roles": ["workspace_developer", "workspace_restricted_developer", "workspace_user"],
+      "workspace_spend_cents": "20000"
+    },
+    "dev": {
+      "display_color": "#3b82f6",
+      "allowed_workspace_roles": ["workspace_developer", "workspace_restricted_developer", "workspace_user"],
+      "workspace_spend_cents": "50000"
+    },
+    "prod": {
+      "display_color": "#ef4444",
+      "allowed_workspace_roles": ["workspace_restricted_developer", "workspace_user"],
+      "workspace_spend_cents": "200000"
+    }
+  },
+  "spend_scopes": {
+    "enterprise": "user",
+    "console": "none"
+  }
+}

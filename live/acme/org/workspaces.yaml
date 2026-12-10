@@ -1,0 +1,31 @@
+# Acme Corp workspaces (SIMULATION: user and service account IDs are fake).
+# tier: sandbox | dev | prod. Rules per tier: modules/policy/policy.json.
+org_plan: console
+workspaces:
+  platform-sandbox:
+    name: Platform Sandbox
+    tier: sandbox
+    members:
+      user_01AcmeAlicePlatformLead0000: workspace_developer
+      user_01AcmeBrunoEngineer000000: workspace_developer
+  payments-dev:
+    name: Payments Dev
+    tier: dev
+    members:
+      user_01AcmeCarlaPaymentsDev000: workspace_developer
+      user_01AcmeBrunoEngineer000000: workspace_restricted_developer
+    ci:
+      repository: acme-corp/payments-agents
+      branch: main
+  payments-prod:
+    name: Payments Prod
+    tier: prod
+    members:
+      user_01AcmeCarlaPaymentsDev000: workspace_user
+    tags:
+      cost-centre: cc-4410
+  data-dev:
+    name: Data Dev
+    tier: dev
+    members:
+      user_01AcmeDianaDataSci000000: workspace_developer

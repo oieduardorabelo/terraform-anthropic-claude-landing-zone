@@ -1,0 +1,90 @@
+# import-existing
+
+Bring an existing Claude org under Terraform. Goal: the first `terraform plan` imports what exists and changes none of it.
+
+The first plan is **not** only imports. The root stack also creates new things:
+
+- compliance settings (`module.org_baseline`, `compliance_api = "enabled"`);
+- a CI identity (service account, issuer, rule, membership) for each workspace with a `ci:` block in `workspaces.yaml`;
+- spend limits per the policy (`modules/policy/policy.json` `spend_scopes`): user limits on `enterprise` if you set them, workspace limits if the plan maps to `workspace`. A new spend limit takes over an existing limit for the same scope and period, and changes its amount. Default for `console` is `none` (no spend limits).
+
+Read the plan. Every `create` and `update` must be one you expect.
+
+## What is here
+
+| Path | What it does |
+|---|---|
+| `discover/` | Terraform root with no resources. Reads workspaces, users (with org role) and service accounts with data sources. Writes one output, `org`. |
+| `fetch_memberships.py` | Adds workspace members and workspace service accounts to `org.json`. Read-only Admin API calls with an `org:admin` access token. |
+| `generate.py` | Reads `org.json`, writes `workspaces.yaml` and `imports.tf`. |
+| `tests/` | Offline tests with a recorded fixture. |
+
+Why `fetch_memberships.py`? Provider `anthropic` 0.1.0 has **no data source** that lists workspace members or workspace service accounts. The script calls the same API the provider uses:
+`GET /v1/organizations/workspaces/{id}/members` and `GET /v1/organizations/workspaces/{id}/service_accounts`.
+
+All scripts are Python 3.10+, stdlib only.
+
+## Steps (org admin, signed in with `ant`)
+
+Use an `org:admin` OAuth login, not an Admin API key. The API refuses Admin API keys for service accounts and workspace service accounts ([Credentials for each resource](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)).
+
+```sh
+unset ANTHROPIC_API_KEY                         # a set key wins over a profile
+ant auth login --profile admin --scope org:admin
+
+# 1. Read the org (no resources; apply only reads data).
+#    The provider uses the `admin` profile (variable `profile`, default "admin").
+cd discover
+terraform init
+terraform apply -auto-approve -var organization_id=<org uuid from `ant auth status`>
+terraform output -json org > ../org.json
+cd ..
+
+# 2. Add members and service account memberships.
+#    The script needs an org:admin access token in ANTHROPIC_AUTH_TOKEN.
+export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials --profile admin --access-token)
+python3 fetch_memberships.py org.json
+unset ANTHROPIC_AUTH_TOKEN                      # it would win over profiles later
+
+# 3. Generate files
+python3 generate.py org.json --org-plan console --out-dir out/   # or --org-plan enterprise
+```
+
+Token command source: [CLI authentication, Admin access](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#admin-access). The token is short-lived; on 401, run the `export` line again.
+
+`--org-plan` values, tiers and the workspace role list come from `modules/policy/policy.json` (the one source of rules). Use `--policy PATH` for another file. `--default-tier` (default `dev`) is used when a workspace color matches no tier.
+
+4. Read the warnings (stderr). Fix what they say (see below).
+5. Copy `out/workspaces.yaml` and `out/imports.tf` into the root stack. Run `terraform plan`. Check it: imports for what exists, plus the creates listed at the top of this page, and no change to imported workspaces you did not expect. Apply, then delete `imports.tf`.
+
+## How it decides
+
+- **Key**: workspace name to lowercase, digits and hyphens (`Data Team` -> `data-team`). Same key twice gets `-2`, `-3`.
+- **Tier**: the tier whose `display_color` matches the workspace color (case-insensitive). No match: `--default-tier`.
+- **Skipped**:
+  - the org default workspace. Every org has one; it cannot be created, archived or renamed, so Terraform does not own it. `discover/` finds it by reading workspaces with and without `include_default`.
+  - workspace members whose org role is `admin` or `billing`. They already hold a role in every workspace, and the API rejects adding or removing them ([Organization resources](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)). Their workspace role (even `workspace_billing`) is not checked.
+  - implicit service account memberships (`implicit = true`). Every service account has one in the default workspace; it cannot be removed.
+  - archived workspaces (not read).
+
+## Warnings
+
+| Warning | Meaning | What to do |
+|---|---|---|
+| `color_change` | Color matches no tier. First plan changes the color. | Accept, or set the right `tier` in the YAML. |
+| `tags_change` | The workspace module sets tags to `{tier = <tier>}`. Existing tags differ, so the first plan changes them. | Accept, or change the module. |
+| `role_not_allowed` | A member role is not allowed by the tier. **Plan fails validation.** | Change the `tier` or the member role in the YAML. |
+| `key_renamed` | Two names gave the same key. | Rename the key in YAML and in `imports.tf` if you want. |
+| `skipped_default` | Default workspace left out. | Nothing. |
+| `skipped_org_role` | Member is an org admin or billing member; left out. | Nothing. Manage their access through the org role. |
+
+Exit code 0 = files written. Exit code 2 = bad input (message says why); nothing written.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests          # from this folder
+cd discover && terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+```
+
+Tests use `tests/fixtures/policy.json`, not the real policy, so they do not break when policy values change. Tests that call `terraform` (fmt check of `imports.tf`, `yamldecode` of the YAML) skip when it is not on PATH.

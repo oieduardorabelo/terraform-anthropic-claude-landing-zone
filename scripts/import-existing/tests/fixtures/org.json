@@ -1,0 +1,62 @@
+{
+  "service_accounts": {
+    "svac_01CiBot": "ci-bot",
+    "svac_02Etl": "etl-runner"
+  },
+  "users": {
+    "user_01Ana": {"email": "ana@example.com", "role": "developer"},
+    "user_02Bruno": {"email": "bruno@example.com", "role": "user"},
+    "user_03Carla": {"email": "carla@example.com", "role": "user"},
+    "user_04Dora": {"email": "dora@example.com", "role": "admin"},
+    "user_05Edu": {"email": "edu@example.com", "role": "billing"}
+  },
+  "workspaces": [
+    {
+      "display_color": "#6c5bb9",
+      "id": "wrkspc_00Default",
+      "is_default": true,
+      "name": "Default",
+      "tags": {}
+    },
+    {
+      "display_color": "#3B82F6",
+      "id": "wrkspc_01Data",
+      "is_default": false,
+      "members": [
+        {"user_id": "user_01Ana", "workspace_role": "workspace_developer"},
+        {"user_id": "user_02Bruno", "workspace_role": "workspace_user"},
+        {"user_id": "user_05Edu", "workspace_role": "workspace_billing"}
+      ],
+      "name": "Data Team",
+      "service_accounts": [
+        {"implicit": false, "service_account_id": "svac_02Etl", "workspace_role": "workspace_developer"},
+        {"implicit": true, "service_account_id": "svac_01CiBot", "workspace_role": "workspace_user"}
+      ],
+      "tags": {"tier": "dev"}
+    },
+    {
+      "display_color": "#ef4444",
+      "id": "wrkspc_02Prod",
+      "is_default": false,
+      "members": [
+        {"user_id": "user_01Ana", "workspace_role": "workspace_developer"},
+        {"user_id": "user_03Carla", "workspace_role": "workspace_user"},
+        {"user_id": "user_04Dora", "workspace_role": "workspace_admin"}
+      ],
+      "name": "Prod API",
+      "service_accounts": [
+        {"implicit": false, "service_account_id": "svac_01CiBot", "workspace_role": "workspace_admin"}
+      ],
+      "tags": {"tier": "prod"}
+    },
+    {
+      "display_color": "#123456",
+      "id": "wrkspc_03ProdApi",
+      "is_default": false,
+      "members": [],
+      "name": "prod_api!",
+      "service_accounts": [],
+      "tags": {"owner": "ops"}
+    }
+  ]
+}
