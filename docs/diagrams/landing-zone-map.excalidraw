@@ -1,7 +1,7 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://github.com/oieduardorabelo/terraform-anthropic-claude-landing-zone",
+  "source": "https://github.com/oieduardorabelo/terraform-anthropic-claude-platform-landing-zone",
   "elements": [
     {
       "id": "text-1",
@@ -94,12 +94,12 @@
       "updated": 1765400000000,
       "link": null,
       "locked": false,
-      "x": 704.6,
+      "x": 645.2,
       "y": 85,
-      "width": 250.8,
+      "width": 369.6,
       "height": 30,
-      "text": "Claude Landing Zone",
-      "originalText": "Claude Landing Zone",
+      "text": "Claude Platform Landing Zone",
+      "originalText": "Claude Platform Landing Zone",
       "fontSize": 24,
       "fontFamily": 5,
       "textAlign": "center",

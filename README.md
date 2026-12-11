@@ -1,4 +1,4 @@
-# Claude Landing Zone
+# Claude Platform Landing Zone
 
 > **Starter + example.** Copy this repo to start ([docs/bootstrap.md](docs/bootstrap.md)). `live/acme` is a made-up customer: all its IDs are fake. Replace it with your own. See [PR #1](../../pull/1) for a change the guardrails block.
 
@@ -8,8 +8,22 @@ Built on the official Terraform provider [`anthropics/anthropic`](https://regist
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/landing-zone-map-dark.svg">
-  <img alt="AWS landing zone parts mapped to Claude Landing Zone parts: accounts to workspaces, SCPs to tier rules, IAM to members and OIDC, log archive to OpenTelemetry and Compliance API, KMS to customer-managed keys, drift detection to a daily drift plan" src="docs/diagrams/landing-zone-map.svg">
+  <img alt="AWS landing zone parts mapped to Claude Platform Landing Zone parts: accounts to workspaces, SCPs to tier rules, IAM to members and OIDC, log archive to OpenTelemetry and Compliance API, KMS to customer-managed keys, drift detection to a daily drift plan" src="docs/diagrams/landing-zone-map.svg">
 </picture>
+
+## Which Claude organization?
+
+Anthropic has two products, and each has its own organization. This repo manages the **Claude Platform** (Console) organization: the API side, where apps, agents, CI and API spend live.
+
+| | Claude Platform org ([platform.claude.com](https://platform.claude.com)) | claude.ai Team | claude.ai Enterprise |
+|---|---|---|---|
+| Used for | the API: apps, agents, CI | Claude app and Claude Code for a team | Claude app and Claude Code for a company |
+| Billing | pay per token | per seat | per seat, by contract |
+| Workspaces | yes | no | no |
+| Admin API | yes | no | yes, smaller set |
+| **This repo** | **full support, tested** | **not supported** (no Admin API) | **partly** (members, per-user spend limits), not tested |
+
+Many companies have both: claude.ai for their people, and a Claude Platform org for their builders. Use this repo for the Claude Platform org.
 
 ## Why use it
 
@@ -25,7 +39,7 @@ Built on the official Terraform provider [`anthropics/anthropic`](https://regist
 
 | Check | Result |
 |---|---|
-| Live Claude Console org | plan, apply, re-plan with no changes, import with no changes, destroy |
+| Live Claude Platform org | plan, apply, re-plan with no changes, import with no changes, destroy |
 | Offline (every pull request) | `terraform test` for each module and stack, Python tests for import, format and consistency checks |
 | CI pipelines | GitHub Actions and GitLab CI, both linted |
 | Claude Enterprise org | not tested yet (per-user spend limits) |
