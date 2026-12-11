@@ -1,0 +1,98 @@
+# Claude Landing Zone pipeline (GitLab).
+# - MR: offline checks only. No login: the org:admin rule matches protected main only.
+# - main (protected): offline checks, plan every stack, save the plan.
+#   A person reviews the plan and starts the manual apply, which applies that exact plan.
+# - Schedule on main: plan every stack, fail on drift (someone changed the org by hand).
+# Login: no stored keys. GitLab id_token -> Anthropic federation (docs/bootstrap.md).
+# Values below are checked against terramate.tm.hcl and the GitHub workflow by scripts/check.sh.
+
+variables:
+  TERRAFORM_VERSION: "1.17.3"
+  TERRAMATE_VERSION: "0.17.4"
+  TF_IN_AUTOMATION: "1"
+  # GitLab-managed state. Writing state needs the Maintainer role of the user
+  # who started the job: only Maintainers merge to main (docs/bootstrap.md).
+  TF_HTTP_USERNAME: gitlab-ci-token
+  TF_HTTP_PASSWORD: $CI_JOB_TOKEN
+
+default:
+  image: alpine:3.21
+  before_script:
+    - apk add --no-cache bash curl git jq unzip python3 >/dev/null
+    - curl -sSLo /tmp/tf.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" && unzip -oq /tmp/tf.zip -d /usr/local/bin
+    - curl -sSL "https://github.com/terramate-io/terramate/releases/download/v${TERRAMATE_VERSION}/terramate_${TERRAMATE_VERSION}_linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin terramate
+
+stages: [check, plan, apply]
+
+# Org-admin login. Only on protected main; the federation rule rejects anything else.
+.anthropic_login:
+  id_tokens:
+    ANTHROPIC_OIDC_JWT:
+      aud: https://api.anthropic.com # = global.anthropic_oidc_audience
+  # GitLab id_token exp = job timeout; Anthropic rejects tokens living over 1h by default.
+  timeout: 55m
+  variables:
+    ANTHROPIC_PROFILE: ci
+    ANTHROPIC_CONFIG_DIR: $CI_PROJECT_DIR/.anthropic
+  # ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_SERVICE_ACCOUNT_ID and
+  # ANTHROPIC_ORGANIZATION_ID are protected CI/CD variables (IDs, not secrets).
+  after_script:
+    - rm -rf "$CI_PROJECT_DIR/.anthropic"
+
+.on_protected_main: &on_protected_main
+  if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"
+
+# Org jobs run only after the bootstrap (docs/bootstrap.md) set the CI variables.
+.on_protected_main_bootstrapped: &on_protected_main_bootstrapped
+  if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push" && $ANTHROPIC_FEDERATION_RULE_ID
+
+.login: &login
+  - unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+  - ./scripts/ci/anthropic-login.sh
+  - terramate run -- terraform init -input=false
+
+check:
+  stage: check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - *on_protected_main
+  script:
+    - ./scripts/check.sh
+
+plan:
+  stage: plan
+  extends: .anthropic_login
+  resource_group: claude-org # one plan/apply at a time
+  rules:
+    - *on_protected_main_bootstrapped
+  script:
+    - *login
+    # Every stack, not only changed ones: a failed apply is retried on the next push.
+    - terramate run -- terraform plan -input=false -out=plan.tfplan
+  artifacts:
+    paths: ["live/**/plan.tfplan"]
+    expire_in: 1 day
+
+apply:
+  stage: apply
+  extends: .anthropic_login
+  resource_group: claude-org
+  environment: claude-org # protect it and require approval
+  needs: [plan]
+  rules:
+    - <<: *on_protected_main_bootstrapped
+      when: manual
+  script:
+    - *login
+    # Applies the reviewed plan. Fails if the org changed since the plan (stale plan).
+    - terramate run -- terraform apply -input=false plan.tfplan
+
+drift:
+  stage: plan
+  extends: .anthropic_login
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $ANTHROPIC_FEDERATION_RULE_ID
+  script:
+    - *login
+    # Exit code 2 = changes found = drift.
+    - terramate run -- terraform plan -input=false -lock=false -detailed-exitcode
