@@ -56,7 +56,7 @@ module "org_baseline" {
 - **Telemetry headers**: if you change the scheme, host or port of `endpoint_url`, also bump `headers_wo_version` in the same apply, or the API drops all headers.
 - **Webhook**: Anthropic must enable the feature for your org, or the API returns 404. The signing secret is not in state. After create (and after any replace), call `POST /v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret` with the resource `id` (`terraform state show 'module.org_baseline.anthropic_beta_organization_webhook.this[0]'`) and store the secret.
 - **Webhook credential**: an `org:admin` federation token (the CI pipeline) can manage org webhooks only if its rule's workspace is the org default workspace. Otherwise the API returns 404. An `ant auth login` with `org:admin` is not tied to a workspace. Source: [Workspace pin](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior#workspace-pin) and the `anthropic_beta_organization_webhook` provider docs. Deliveries can start before you do this.
-- **CMEK**: `geo` only supports `"us"` (the module sets it). Once a workspace uses the key (`external_key_id`), the key is write-once: you cannot change or delete it.
+- **CMEK**: Anthropic must enable the feature for your org, or the API returns 404. `geo` only supports `"us"` (the module sets it). Once a workspace uses the key (`external_key_id`), the key is write-once: you cannot change or delete it.
 - **Spend limits**: changing `period` deletes the old limit before it creates the new one. If the create fails, no limit is in place until the next good apply. If a limit already exists for the same user and period, Terraform takes it over and changes its amount.
 
 ## Not managed here

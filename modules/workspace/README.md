@@ -33,7 +33,7 @@ Tier rules come from the `policy` module. This module reads `modules/policy/poli
 
 ## Spend limit
 
-Workspace spend limits through the API are early access on Claude Platform orgs (`console`), so the policy default for `console` is `none`. When `spend_scope = "workspace"`, the limit takes over an existing limit for the same workspace and period, and changes its amount to the tier amount.
+Workspace spend limits through the API are early access on Claude Platform orgs (`console`), so the policy default for `console` is `none`. Without access, the API returns 403 "Managing spend limits through the Admin API is not enabled for this organization." When `spend_scope = "workspace"`, the limit takes over an existing limit for the same workspace and period, and changes its amount to the tier amount.
 
 ## Example
 
