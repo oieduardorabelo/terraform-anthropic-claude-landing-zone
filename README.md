@@ -13,9 +13,20 @@ Built on the official provider [`anthropics/anthropic`](https://registry.terrafo
 
 ## Status
 
-- Provider pinned to `= 0.1.0`. It's a beta, so upgrade on purpose.
-- Everything that can run offline is tested: `./scripts/check.sh`.
-- **Not yet run against a real org.** The first live run is still to do: plan, apply, destroy, and an import with zero diff.
+- Provider pinned to `= 0.1.0` (public beta). Upgrade on purpose.
+- Tested against a live Claude Console org: plan, apply, second plan with no changes, import, destroy.
+- Not tested against a Claude Enterprise org (per-user spend limits).
+- Offline checks: `./scripts/check.sh`.
+
+## Credentials
+
+- Terraform needs an `org:admin` login. On a laptop: `ant auth login --admin` (a person signs in once in the browser). In CI: the federation token (see [docs/bootstrap.md](docs/bootstrap.md)).
+- An Admin API key is not enough. The API refuses it for service accounts and federation.
+
+## Remove a stack
+
+- Workspaces, service accounts, federation issuers and federation rules keep `deletion_protection = true`. `terraform destroy` fails until a reviewed change turns it off in the modules.
+- Set `compliance_api = "disabled"` and apply before you remove `org-baseline`. Destroy alone leaves the Compliance API on.
 
 ## How it works
 

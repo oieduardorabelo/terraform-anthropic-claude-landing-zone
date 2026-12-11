@@ -30,7 +30,7 @@ Use an `org:admin` OAuth login, not an Admin API key. The API refuses Admin API 
 
 ```sh
 unset ANTHROPIC_API_KEY                         # a set key wins over a profile
-ant auth login --profile admin --scope org:admin
+ant auth login --profile admin --admin
 
 # 1. Read the org (no resources; apply only reads data).
 #    The provider uses the `admin` profile (variable `profile`, default "admin").
@@ -66,6 +66,12 @@ Token command source: [CLI authentication, Admin access](https://platform.claude
   - workspace members whose org role is `admin` or `billing`. They already hold a role in every workspace, and the API rejects adding or removing them ([Organization resources](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)). Their workspace role (even `workspace_billing`) is not checked.
   - implicit service account memberships (`implicit = true`). Every service account has one in the default workspace; it cannot be removed.
   - archived workspaces (not read).
+
+## Known gap: pipeline identities
+
+A pipeline identity made by `ci-federation` (service account, issuer, rule) is imported as a plain workspace service account. The issuer, the rule and the org-level service account are not imported.
+
+What to do: add the `ci:` block back to the workspace in `workspaces.yaml`, remove that service account from `service_accounts`, and import the four `module.workspace_ci[...]` resources by hand. Or let the plan create a new identity, then archive the old one in the Console.
 
 ## Warnings
 
