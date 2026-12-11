@@ -1,0 +1,1081 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://github.com/excalidraw/cli",
+  "elements": [
+    {
+      "id": "A5AHmk6uX2EqT8m0hdjLU",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 724.611572265625,
+      "height": 32.199999999999996,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 1818334561,
+      "version": 2,
+      "versionNonce": 989092001,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpDiagram": {
+          "tool": "create_diagram",
+          "input": {
+            "title": "Which Claude organization? When to use each, when to move",
+            "direction": "RIGHT",
+            "nodes": [
+              {
+                "id": "team",
+                "label": "claude.ai Team\nClaude app + Claude Code for one team\nPer seat, self-serve, no Admin API\nBest for: a fast start",
+                "kind": "client",
+                "group": "people"
+              },
+              {
+                "id": "ent",
+                "label": "claude.ai Enterprise\nClaude app + Claude Code for the company\nPer seat, by contract\nSSO/SCIM, audit, admin API",
+                "kind": "client",
+                "group": "people"
+              },
+              {
+                "id": "plat",
+                "label": "Claude Platform org\nAPI for apps, agents, CI\nPay per token\nWorkspaces + full Admin API",
+                "kind": "service",
+                "group": "builders"
+              },
+              {
+                "id": "both",
+                "label": "Use both (most companies)\nclaude.ai for people + Platform org for builders\nTwo orgs, two bills, two admins",
+                "kind": "note"
+              }
+            ],
+            "groups": [
+              {
+                "id": "people",
+                "label": "claude.ai: people, per seat"
+              },
+              {
+                "id": "builders",
+                "label": "Claude Platform: builders, per token"
+              }
+            ],
+            "edges": [
+              {
+                "from": "team",
+                "to": "ent",
+                "label": "move up: company-wide,\nSSO/SCIM, contract",
+                "kind": "success"
+              },
+              {
+                "from": "ent",
+                "to": "plat",
+                "label": "add, not replace:\nyou build on the API",
+                "kind": "info"
+              },
+              {
+                "from": "team",
+                "to": "plat",
+                "label": "add, not replace",
+                "kind": "info"
+              }
+            ]
+          },
+          "options": {},
+          "type": "flowchart",
+          "title": "Which Claude organization? When to use each, when to move",
+          "editable": true
+        }
+      },
+      "text": "Which Claude organization? When to use each, when to move",
+      "fontSize": 28,
+      "baseFontSize": null,
+      "fontFamily": 7,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Which Claude organization? When to use each, when to move",
+      "autoResize": true,
+      "lineHeight": 1.15,
+      "labelPosition": null
+    },
+    {
+      "id": "aN1mBgQ5W9dlpWmpYfC2m",
+      "type": "rectangle",
+      "x": 985.58,
+      "y": 173,
+      "width": 511,
+      "height": 246,
+      "angle": 0,
+      "strokeColor": "#15aabf",
+      "backgroundColor": "#e3fafc",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 875932975,
+      "version": 2,
+      "versionNonce": 1603517935,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "builders",
+        "mcpDiagram": {
+          "tool": "create_diagram",
+          "input": {
+            "title": "Which Claude organization? When to use each, when to move",
+            "direction": "RIGHT",
+            "nodes": [
+              {
+                "id": "team",
+                "label": "claude.ai Team\nClaude app + Claude Code for one team\nPer seat, self-serve, no Admin API\nBest for: a fast start",
+                "kind": "client",
+                "group": "people"
+              },
+              {
+                "id": "ent",
+                "label": "claude.ai Enterprise\nClaude app + Claude Code for the company\nPer seat, by contract\nSSO/SCIM, audit, admin API",
+                "kind": "client",
+                "group": "people"
+              },
+              {
+                "id": "plat",
+                "label": "Claude Platform org\nAPI for apps, agents, CI\nPay per token\nWorkspaces + full Admin API",
+                "kind": "service",
+                "group": "builders"
+              },
+              {
+                "id": "both",
+                "label": "Use both (most companies)\nclaude.ai for people + Platform org for builders\nTwo orgs, two bills, two admins",
+                "kind": "note"
+              }
+            ],
+            "groups": [
+              {
+                "id": "people",
+                "label": "claude.ai: people, per seat"
+              },
+              {
+                "id": "builders",
+                "label": "Claude Platform: builders, per token"
+              }
+            ],
+            "edges": [
+              {
+                "from": "team",
+                "to": "ent",
+                "label": "move up: company-wide,\nSSO/SCIM, contract",
+                "kind": "success"
+              },
+              {
+                "from": "ent",
+                "to": "plat",
+                "label": "add, not replace:\nyou build on the API",
+                "kind": "info"
+              },
+              {
+                "from": "team",
+                "to": "plat",
+                "label": "add, not replace",
+                "kind": "info"
+              }
+            ]
+          },
+          "options": {},
+          "type": "flowchart",
+          "title": "Which Claude organization? When to use each, when to move",
+          "editable": true
+        }
+      }
+    },
+    {
+      "id": "luULnyD1zXQDs070gYNMK",
+      "type": "rectangle",
+      "x": 0,
+      "y": 70,
+      "width": 786.56,
+      "height": 362,
+      "angle": 0,
+      "strokeColor": "#228be6",
+      "backgroundColor": "#e7f5ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 355090753,
+      "version": 2,
+      "versionNonce": 1661115521,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "people"
+      }
+    },
+    {
+      "id": "uEDVmSgubSDP78nG4XhRD",
+      "type": "arrow",
+      "x": 259.86062772157595,
+      "y": 232.00004962452402,
+      "width": 251.89937227842398,
+      "height": 0.023150375475978535,
+      "angle": 0,
+      "strokeColor": "#2f9e44",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1518743375,
+      "version": 2,
+      "versionNonce": 962865167,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "TYCHEWLEbslnbJFyBWvmt"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          251.89937227842398,
+          0.023150375475978535
+        ]
+      ],
+      "startBinding": {
+        "elementId": "mX8UDmu5GK5M7xlIspurI",
+        "fixedPoint": [
+          1.0244325092746902,
+          0.1262138331287574
+        ],
+        "mode": "orbit"
+      },
+      "endBinding": {
+        "elementId": "yse1nZ9TvW6zxix_BU962",
+        "fixedPoint": [
+          -0.026223776223776477,
+          0.5001
+        ],
+        "mode": "orbit"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": true,
+      "fixedSegments": null,
+      "startIsSpecial": false,
+      "endIsSpecial": false
+    },
+    {
+      "id": "Wtq-d_shssnarDHnYxEMp",
+      "type": "arrow",
+      "x": 752.56,
+      "y": 285,
+      "width": 377.80999999999995,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#1971c2",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 464679201,
+      "version": 2,
+      "versionNonce": 475882593,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "SbXL4xfAV0gDn5EODYDCa"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          377.80999999999995,
+          0
+        ]
+      ],
+      "startBinding": {
+        "elementId": "yse1nZ9TvW6zxix_BU962",
+        "fixedPoint": [
+          1.0262237762237763,
+          0.728448275862069
+        ],
+        "mode": "orbit"
+      },
+      "endBinding": {
+        "elementId": "Ub0SxY74Rm4Mgkpvh9HTk",
+        "fixedPoint": [
+          -0.02615290733153168,
+          0.36666666666666664
+        ],
+        "mode": "orbit"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": true,
+      "fixedSegments": null,
+      "startIsSpecial": false,
+      "endIsSpecial": false
+    },
+    {
+      "id": "4vieUb5pEQIDOdGrTo0KE",
+      "type": "arrow",
+      "x": 260.1319124906404,
+      "y": 380.9999924638428,
+      "width": 871.9670358169242,
+      "height": 0.001379414484802055,
+      "angle": 0,
+      "strokeColor": "#1971c2",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 63008111,
+      "version": 2,
+      "versionNonce": 1843547695,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "3-BHwijyIzFmcyaoMFcxe"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          871.9670358169242,
+          -0.001379414484802055
+        ]
+      ],
+      "startBinding": {
+        "elementId": "mX8UDmu5GK5M7xlIspurI",
+        "fixedPoint": [
+          1.025591152689162,
+          0.8495145265235086
+        ],
+        "mode": "orbit"
+      },
+      "endBinding": {
+        "elementId": "Ub0SxY74Rm4Mgkpvh9HTk",
+        "fixedPoint": [
+          -0.018616736520073753,
+          0.8999922947186554
+        ],
+        "mode": "orbit"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": true,
+      "fixedSegments": null,
+      "startIsSpecial": false,
+      "endIsSpecial": false
+    },
+    {
+      "id": "8ui-5zLiVWFXZRvKl4vIK",
+      "type": "rectangle",
+      "x": 997.58,
+      "y": 179,
+      "width": 375.3797607421875,
+      "height": 35,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#e3fafc",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 627680513,
+      "version": 2,
+      "versionNonce": 315895873,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "VS8DIvvflCMSOx2ydcpEv"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpGroupTitle": true
+      }
+    },
+    {
+      "id": "fUtmi9brs8v_5zSwsn9AK",
+      "type": "rectangle",
+      "x": 12,
+      "y": 76,
+      "width": 277.559814453125,
+      "height": 35,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#e7f5ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 2066737039,
+      "version": 2,
+      "versionNonce": 1475784783,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "v18FrLwIHzG7JP5S_KICG"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpGroupTitle": true
+      }
+    },
+    {
+      "id": "mX8UDmu5GK5M7xlIspurI",
+      "type": "rectangle",
+      "x": 20,
+      "y": 206,
+      "width": 234.14,
+      "height": 206,
+      "angle": 0,
+      "strokeColor": "#0c8599",
+      "backgroundColor": "#99e9f2",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a8",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 2110741729,
+      "version": 2,
+      "versionNonce": 1279688737,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "v20iS7-DfNBTT0HFRo9RL"
+        },
+        {
+          "id": "uEDVmSgubSDP78nG4XhRD",
+          "type": "arrow"
+        },
+        {
+          "id": "4vieUb5pEQIDOdGrTo0KE",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "team"
+      }
+    },
+    {
+      "id": "yse1nZ9TvW6zxix_BU962",
+      "type": "rectangle",
+      "x": 517.76,
+      "y": 116,
+      "width": 228.79999999999995,
+      "height": 232,
+      "angle": 0,
+      "strokeColor": "#0c8599",
+      "backgroundColor": "#99e9f2",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a9",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 252321199,
+      "version": 2,
+      "versionNonce": 1635372655,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "9WnvzNGT0V3At2ZvsOIjD"
+        },
+        {
+          "id": "uEDVmSgubSDP78nG4XhRD",
+          "type": "arrow"
+        },
+        {
+          "id": "Wtq-d_shssnarDHnYxEMp",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "ent"
+      }
+    },
+    {
+      "id": "Ub0SxY74Rm4Mgkpvh9HTk",
+      "type": "rectangle",
+      "x": 1136.37,
+      "y": 219,
+      "width": 229.42000000000007,
+      "height": 180,
+      "angle": 0,
+      "strokeColor": "#1971c2",
+      "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aA",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1416829121,
+      "version": 2,
+      "versionNonce": 1722012673,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "SUmzN4wEHWHdkx00wCDYW"
+        },
+        {
+          "id": "Wtq-d_shssnarDHnYxEMp",
+          "type": "arrow"
+        },
+        {
+          "id": "4vieUb5pEQIDOdGrTo0KE",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "plat"
+      }
+    },
+    {
+      "id": "Wowug0k3qXEV6XWeIht0v",
+      "type": "stickynote",
+      "x": 560.52,
+      "y": 492,
+      "width": 226.03999999999996,
+      "height": 206,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ffdf6b",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aB",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 846761935,
+      "version": 2,
+      "versionNonce": 624175247,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "Zb6s7qPdYsvj5tp-feypi"
+        }
+      ],
+      "updated": 1796981711837,
+      "created": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "mcpDiagramId": "pvK0A-V55s",
+        "mcpNodeId": "both"
+      },
+      "baseHeight": 206
+    },
+    {
+      "id": "TYCHEWLEbslnbJFyBWvmt",
+      "type": "text",
+      "x": 286.16007537841796,
+      "y": 194.5,
+      "width": 199.57984924316406,
+      "height": 75,
+      "angle": 0,
+      "strokeColor": "#2f9e44",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 1356742319,
+      "version": 3,
+      "versionNonce": 1489702465,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "move up:\ncompany-wide,\nSSO/SCIM, contract",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "uEDVmSgubSDP78nG4XhRD",
+      "originalText": "move up:\ncompany-wide,\nSSO/SCIM, contract",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": 0.5005545272638457
+    },
+    {
+      "id": "SbXL4xfAV0gDn5EODYDCa",
+      "type": "text",
+      "x": 818.4050537109374,
+      "y": 260,
+      "width": 203.139892578125,
+      "height": 50,
+      "angle": 0,
+      "strokeColor": "#1971c2",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1647151041,
+      "version": 3,
+      "versionNonce": 733060641,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "add, not replace:\nyou build on the API",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "Wtq-d_shssnarDHnYxEMp",
+      "originalText": "add, not replace:\nyou build on the API",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": 0.44311955744951165
+    },
+    {
+      "id": "3-BHwijyIzFmcyaoMFcxe",
+      "type": "text",
+      "x": 841.6700503540039,
+      "y": 368.5,
+      "width": 156.5998992919922,
+      "height": 25,
+      "angle": 0,
+      "strokeColor": "#1971c2",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1193316559,
+      "version": 3,
+      "versionNonce": 653996545,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "add, not replace",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "4vieUb5pEQIDOdGrTo0KE",
+      "originalText": "add, not replace",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": 0.7567236608772838
+    },
+    {
+      "id": "VS8DIvvflCMSOx2ydcpEv",
+      "type": "text",
+      "x": 1011.58,
+      "y": 184,
+      "width": 347.3797607421875,
+      "height": 25,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 629729185,
+      "version": 3,
+      "versionNonce": 586650063,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "Claude Platform: builders, per token",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "8ui-5zLiVWFXZRvKl4vIK",
+      "originalText": "Claude Platform: builders, per token",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    },
+    {
+      "id": "v18FrLwIHzG7JP5S_KICG",
+      "type": "text",
+      "x": 26,
+      "y": 81,
+      "width": 249.559814453125,
+      "height": 25,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1244482433,
+      "version": 3,
+      "versionNonce": 1465808545,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "claude.ai: people, per seat",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "fUtmi9brs8v_5zSwsn9AK",
+      "originalText": "claude.ai: people, per seat",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    },
+    {
+      "id": "v20iS7-DfNBTT0HFRo9RL",
+      "type": "text",
+      "x": 38.00008422851562,
+      "y": 221.5,
+      "width": 198.13983154296875,
+      "height": 175,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1213870945,
+      "version": 3,
+      "versionNonce": 753041391,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "claude.ai Team\nClaude app + Claude\nCode for one team\nPer seat, self-serve,\nno Admin API\nBest for: a fast\nstart",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "mX8UDmu5GK5M7xlIspurI",
+      "originalText": "claude.ai Team\nClaude app + Claude\nCode for one team\nPer seat, self-serve,\nno Admin API\nBest for: a fast\nstart",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    },
+    {
+      "id": "9WnvzNGT0V3At2ZvsOIjD",
+      "type": "text",
+      "x": 535.7600671386718,
+      "y": 132,
+      "width": 192.79986572265625,
+      "height": 200,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1683955521,
+      "version": 3,
+      "versionNonce": 1752758913,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711837,
+      "link": null,
+      "locked": false,
+      "text": "claude.ai Enterprise\nClaude app + Claude\nCode for the\ncompany\nPer seat, by\ncontract\nSSO/SCIM, audit,\nadmin API",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "yse1nZ9TvW6zxix_BU962",
+      "originalText": "claude.ai Enterprise\nClaude app + Claude\nCode for the\ncompany\nPer seat, by\ncontract\nSSO/SCIM, audit,\nadmin API",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    },
+    {
+      "id": "SUmzN4wEHWHdkx00wCDYW",
+      "type": "text",
+      "x": 1154.3700619506835,
+      "y": 234,
+      "width": 193.4198760986328,
+      "height": 150,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 748392225,
+      "version": 3,
+      "versionNonce": 864725519,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711838,
+      "link": null,
+      "locked": false,
+      "text": "Claude Platform org\nAPI for apps,\nagents, CI\nPay per token\nWorkspaces + full\nAdmin API",
+      "fontSize": 20,
+      "baseFontSize": null,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "Ub0SxY74Rm4Mgkpvh9HTk",
+      "originalText": "Claude Platform org\nAPI for apps,\nagents, CI\nPay per token\nWorkspaces + full\nAdmin API",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    },
+    {
+      "id": "Zb6s7qPdYsvj5tp-feypi",
+      "type": "text",
+      "x": 597.5240698242187,
+      "y": 522,
+      "width": 152.0318603515625,
+      "height": 140,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 931070721,
+      "version": 3,
+      "versionNonce": 525861473,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1796981711838,
+      "created": 1796981711838,
+      "link": null,
+      "locked": false,
+      "text": "Use both (most\ncompanies)\nclaude.ai for people\n+ Platform org for\nbuilders\nTwo orgs, two bills,\ntwo admins",
+      "fontSize": 16,
+      "baseFontSize": 20,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "Wowug0k3qXEV6XWeIht0v",
+      "originalText": "Use both (most\ncompanies)\nclaude.ai for people\n+ Platform org for\nbuilders\nTwo orgs, two bills,\ntwo admins",
+      "autoResize": true,
+      "lineHeight": 1.25,
+      "labelPosition": null
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {}
+}

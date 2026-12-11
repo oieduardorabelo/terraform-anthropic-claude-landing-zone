@@ -1,0 +1,59 @@
+{
+  "title": "Which Claude organization? When to use each, when to move",
+  "direction": "RIGHT",
+  "groups": [
+    {
+      "id": "people",
+      "label": "claude.ai: people, per seat"
+    },
+    {
+      "id": "builders",
+      "label": "Claude Platform: builders, per token"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "team",
+      "group": "people",
+      "kind": "client",
+      "label": "claude.ai Team\nClaude app + Claude Code for one team\nPer seat, self-serve, no Admin API\nBest for: a fast start"
+    },
+    {
+      "id": "ent",
+      "group": "people",
+      "kind": "client",
+      "label": "claude.ai Enterprise\nClaude app + Claude Code for the company\nPer seat, by contract\nSSO/SCIM, audit, admin API"
+    },
+    {
+      "id": "plat",
+      "group": "builders",
+      "kind": "service",
+      "label": "Claude Platform org\nAPI for apps, agents, CI\nPay per token\nWorkspaces + full Admin API"
+    },
+    {
+      "id": "both",
+      "kind": "note",
+      "label": "Use both (most companies)\nclaude.ai for people + Platform org for builders\nTwo orgs, two bills, two admins"
+    }
+  ],
+  "edges": [
+    {
+      "from": "team",
+      "to": "ent",
+      "kind": "success",
+      "label": "move up: company-wide,\nSSO/SCIM, contract"
+    },
+    {
+      "from": "ent",
+      "to": "plat",
+      "kind": "info",
+      "label": "add, not replace:\nyou build on the API"
+    },
+    {
+      "from": "team",
+      "to": "plat",
+      "kind": "info",
+      "label": "add, not replace"
+    }
+  ]
+}
