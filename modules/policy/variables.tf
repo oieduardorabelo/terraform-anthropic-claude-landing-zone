@@ -1,5 +1,5 @@
 variable "org_plan" {
-  description = "Anthropic organization plan. One of the keys of spend_scopes in policy.json (enterprise, console)."
+  description = "Claude Platform organization plan. One of the keys of spend_scopes in policy.json (enterprise, console)."
   type        = string
 
   validation {

@@ -1,4 +1,4 @@
-# Claude Landing Zone pipeline (GitLab).
+# Claude Platform Landing Zone pipeline (GitLab).
 # - MR: offline checks only. No login: the org:admin rule matches protected main only.
 # - main (protected): offline checks, plan every stack, save the plan.
 #   A person reviews the plan and starts the manual apply, which applies that exact plan.

@@ -2,7 +2,7 @@
 
 > **Starter + example.** Copy this repo to start ([docs/bootstrap.md](docs/bootstrap.md)). `live/acme` is a made-up customer: all its IDs are fake. Replace it with your own. See [PR #1](../../pull/1) for a change the guardrails block.
 
-**Your Claude organization as code.** Like an AWS landing zone, for Anthropic Claude. Manage workspaces, members, spend limits, telemetry and CI logins with Terraform + Terramate. Every change is reviewed. Nothing changes by hand.
+**Your Claude Platform organization as code.** Like an AWS landing zone, for the Claude Platform. Manage workspaces, members, spend limits, telemetry and CI logins with Terraform + Terramate. Every change is reviewed. Nothing changes by hand.
 
 Built on the official Terraform provider [`anthropics/anthropic`](https://registry.terraform.io/providers/anthropics/anthropic/0.1.0/docs) and the [Terramate CLI](https://terramate.io).
 
@@ -50,7 +50,7 @@ Provider is pinned to `= 0.1.0` (public beta). Upgrade on purpose.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/how-it-works-dark.svg">
-  <img alt="Your Git repo (workspaces.yaml, policy.json, terramate.tm.hcl) is planned by Terraform and Terramate modules (policy, workspace, ci-federation, org-baseline) and applied to the Claude organization (workspaces, members, spend limits, compliance, telemetry, webhooks, CMEK, keyless logins)" src="docs/diagrams/how-it-works.svg">
+  <img alt="Your Git repo (workspaces.yaml, policy.json, terramate.tm.hcl) is planned by Terraform and Terramate modules (policy, workspace, ci-federation, org-baseline) and applied to the Claude Platform organization (workspaces, members, spend limits, compliance, telemetry, webhooks, CMEK, keyless logins)" src="docs/diagrams/how-it-works.svg">
 </picture>
 
 - Tier rules live in one file: `modules/policy/policy.json`. Terraform and the import script both read it.

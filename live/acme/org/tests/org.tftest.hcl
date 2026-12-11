@@ -22,6 +22,6 @@ run "example_org_plans" {
 
   assert {
     condition     = module.policy.spend_scope == "none"
-    error_message = "Console orgs default to no spend limits through the API (early access)."
+    error_message = "Claude Platform orgs (console) default to no spend limits through the API (early access)."
   }
 }

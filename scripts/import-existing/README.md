@@ -1,6 +1,6 @@
 # import-existing
 
-Bring an existing Claude org under Terraform. Goal: the first `terraform plan` imports what exists and changes none of it.
+Bring an existing Claude Platform org under Terraform. Goal: the first `terraform plan` imports what exists and changes none of it.
 
 The first plan is **not** only imports. The root stack also creates new things:
 
