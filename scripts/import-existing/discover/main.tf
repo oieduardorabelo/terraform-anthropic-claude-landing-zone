@@ -1,7 +1,7 @@
 # Read-only: no resources. `terraform apply` here only reads data sources.
 #
 # Gap: provider 0.1.0 has no data source that lists workspace members or
-# workspace service accounts. fetch_memberships.py adds them to org.json
+# workspace service accounts. fetch-memberships.ts adds them to org.json
 # afterwards (Admin API, read-only, org:admin token).
 
 data "anthropic_workspaces" "active" {
@@ -10,7 +10,7 @@ data "anthropic_workspaces" "active" {
 }
 
 # Same list plus the org default workspace. The difference tells us which one
-# is the default, so generate.py can skip it.
+# is the default, so generate.ts can skip it.
 data "anthropic_workspaces" "with_default" {
   include_archived = false
   include_default  = true
@@ -22,7 +22,7 @@ data "anthropic_service_accounts" "all" {
   include_archived = false
 }
 
-# Pipeline identities made by modules/ci-federation: generate.py matches
+# Pipeline identities made by modules/ci-federation: generate.ts matches
 # issuer + service account + rule back to a workspace `ci:` block.
 data "anthropic_federation_issuers" "all" {
   include_archived = false
@@ -37,7 +37,7 @@ locals {
 }
 
 output "org" {
-  description = "Org snapshot for generate.py. Save with: terraform output -json org > org.json"
+  description = "Org snapshot for generate.ts. Save with: terraform output -json org > org.json"
   value = {
     workspaces = [
       for w in data.anthropic_workspaces.with_default.items : {
@@ -49,7 +49,7 @@ output "org" {
       }
     ]
     # email: readable comments in workspaces.yaml.
-    # role: org role. generate.py skips workspace members who are org admins
+    # role: org role. generate.ts skips workspace members who are org admins
     # or billing members (they hold a role in every workspace already).
     users            = { for u in data.anthropic_organization_users.all.items : u.id => { email = u.email, role = u.role } }
     service_accounts = { for s in data.anthropic_service_accounts.all.items : s.id => s.name }

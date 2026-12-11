@@ -15,15 +15,15 @@ Read the plan. Every `create` and `update` must be one you expect.
 | Path | What it does |
 |---|---|
 | `discover/` | Terraform root with no resources. Reads workspaces, users (with org role), service accounts, federation issuers and rules with data sources. Writes one output, `org`. |
-| `fetch_memberships.py` | Adds workspace members and workspace service accounts to `org.json`. Read-only Admin API calls with an `org:admin` access token. |
-| `generate.py` | Reads `org.json`, writes `workspaces.yaml` and `imports.tf`. Reads tier rules from `modules/policy/policy.json` and CI facts from `modules/ci-federation/platforms.json`. |
+| `fetch-memberships.ts` | Adds workspace members and workspace service accounts to `org.json`. Read-only Admin API calls with an `org:admin` access token. |
+| `generate.ts` | Reads `org.json`, writes `workspaces.yaml` and `imports.tf`. Reads tier rules from `modules/policy/policy.json` and CI facts from `modules/ci-federation/platforms.json`. |
 | `tests/` | Offline tests with a recorded fixture. |
 
-Why `fetch_memberships.py`? Provider `anthropic` 0.1.0 has **no data source** that lists workspace members or workspace service accounts. The script calls the same API the provider uses:
+Why `fetch-memberships.ts`? Provider `anthropic` 0.1.0 has **no data source** that lists workspace members or workspace service accounts. The script calls the same API the provider uses:
 `GET /v1/organizations/workspaces/{id}/members` and `GET /v1/organizations/workspaces/{id}/service_accounts`.
 Upstream [PR #12](https://github.com/anthropics/terraform-provider-anthropic/pull/12) adds `anthropic_workspace_members` and `anthropic_workspace_service_accounts`. After a release with them, `discover/` can read memberships and this script goes away.
 
-All scripts are Python 3.10+, stdlib only.
+All scripts are TypeScript for Bun >= 1.2, with no packages. `tsc` runs in strict mode in `scripts/check.sh`.
 
 ## Steps (org admin, signed in with `ant`)
 
@@ -44,11 +44,11 @@ cd ..
 # 2. Add members and service account memberships.
 #    The script needs an org:admin access token in ANTHROPIC_AUTH_TOKEN.
 export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials --profile admin --access-token)
-python3 fetch_memberships.py org.json
+bun fetch-memberships.ts org.json
 unset ANTHROPIC_AUTH_TOKEN                      # it would win over profiles later
 
 # 3. Generate files
-python3 generate.py org.json --org-plan console --out-dir out/   # or --org-plan enterprise
+bun generate.ts org.json --org-plan console --out-dir out/   # or --org-plan enterprise
 ```
 
 Token command source: [CLI authentication, Admin access](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#admin-access). The token is short-lived; on 401, run the `export` line again.
@@ -97,7 +97,7 @@ Exit code 0 = files written. Exit code 2 = bad input (message says why); nothing
 ## Tests
 
 ```sh
-python3 -m unittest discover -s tests          # from this folder
+bun test                                       # from this folder
 cd discover && terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
 ```
 

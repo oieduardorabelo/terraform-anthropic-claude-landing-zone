@@ -14,7 +14,3 @@ scripts/**/.terraform.lock.hcl
 
 # CI login material (scripts/ci/anthropic-login.sh); never commit.
 .anthropic/
-
-# Python
-__pycache__/
-*.pyc

@@ -51,7 +51,7 @@ Live tests ran against a real Claude Platform org. Offline tests run on every pu
 | CMEK (customer-managed key) | blocked | the API returns 404 until Anthropic enables it for the org |
 | Per-user spend limits | not yet | needs a Claude Enterprise org |
 
-Offline, every module and stack has `terraform test` with a mock provider, plus Python tests for import, format and consistency checks. Both CI pipelines are linted.
+Offline, every module and stack has `terraform test` with a mock provider, plus `bun test` and a strict TypeScript check for the import and consistency scripts. Both CI pipelines are linted.
 
 Provider is pinned to `= 0.1.0` (public beta). Upgrade on purpose.
 
@@ -108,10 +108,11 @@ live/acme/
 terramate.tm.hcl   provider version, state backend (gitlab | s3) and shared values, in one place
 scripts/
   check.sh               offline checks (same command on your laptop and in CI)
-  check_consistency.py   values that CI files and Terramate must share
+  check-consistency.ts   values that CI files and Terramate must share
   ci/anthropic-login.sh  CI OIDC token -> Anthropic login
   import-existing/       bring an existing org under Terraform
 schema/            provider schema (the source for argument names) and lock file
+tsconfig.json      strict type check for scripts/ (scripts/types/bun.d.ts: the Bun APIs used, no packages)
 docs/              bootstrap runbook, diagrams (.excalidraw + SVG)
 .github/workflows/ GitHub Actions pipeline
 .gitlab-ci.yml     GitLab CI pipeline
@@ -124,7 +125,7 @@ docs/              bootstrap runbook, diagrams (.excalidraw + SVG)
 
 ## Develop
 
-Needs Terraform >= 1.11, Terramate 0.17, Python 3.10+. No Anthropic credentials.
+Needs Terraform >= 1.11, Terramate 0.17, Bun >= 1.2. No packages to install: TypeScript for the type check comes from `bun x`, at the version pinned in CI. No Anthropic credentials.
 
 ```sh
 ./scripts/check.sh

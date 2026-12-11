@@ -1,0 +1,21 @@
+{
+  // Type check only: `bunx typescript@$TYPESCRIPT_VERSION tsc` (scripts/check.sh).
+  // Bun runs the .ts files directly. No packages: scripts/types/bun.d.ts
+  // declares the few Bun APIs the scripts use.
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": []
+  },
+  "include": ["scripts/**/*.ts"]
+}

@@ -1,5 +1,5 @@
 {
-  "_comment": "Facts per CI platform. Read by main.tf and scripts/import-existing/generate.py. Claim names: GitHub https://docs.github.com/en/actions/reference/security/oidc, GitLab https://docs.gitlab.com/ci/secrets/id_token_authentication/. IDs never change on rename. default_events leave out events that run with the main ref but can run pull request code (GitHub pull_request_target, GitLab merge_request_event). fixed: values the module enforces (no input).",
+  "_comment": "Facts per CI platform. Read by main.tf and scripts/import-existing/generate.ts. Claim names: GitHub https://docs.github.com/en/actions/reference/security/oidc, GitLab https://docs.gitlab.com/ci/secrets/id_token_authentication/. IDs never change on rename. default_events leave out events that run with the main ref but can run pull request code (GitHub pull_request_target, GitLab merge_request_event). fixed: values the module enforces (no input).",
   "fixed": {
     "oauth_scope": "workspace:developer",
     "organization_role": "developer",
