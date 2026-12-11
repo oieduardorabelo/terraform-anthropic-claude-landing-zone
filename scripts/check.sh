@@ -21,6 +21,14 @@ if [ -n "$dupes" ]; then
   exit 1
 fi
 
+echo "== no secrets in files git would commit"
+# Anthropic API/Admin keys and OAuth tokens (sk-ant-<kind><nn>-...), private keys.
+# Tracked and untracked files; .gitignore'd files (.anthropic/, state) are skipped.
+if git grep -nIE --untracked 'sk-ant-[a-z]+[0-9]{2}-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ; then
+  echo "secret-like value above: remove it (and rotate it if it was real)" >&2
+  exit 1
+fi
+
 echo "== values shared by CI and Terramate are equal"
 bun scripts/check-consistency.ts
 
