@@ -25,7 +25,7 @@ An org admin of the customer's Claude org, with a Maintainer of the GitLab proje
 
 0. **Create the customer repo from this repo.** Copy the files, not the history:
    ```sh
-   git clone --depth 1 https://github.com/oieduardorabelo/terraform-anthropic-claude-landing-zone.git starter
+   git clone --depth 1 https://github.com/oieduardorabelo/terraform-anthropic-claude-platform-landing-zone.git starter
    git -C starter archive --format=tar HEAD | tar -x -C <new-repo>
    ```
    Then, in the new repo:
