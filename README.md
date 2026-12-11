@@ -42,13 +42,13 @@ Live tests ran against a real Claude Platform org. Offline tests run on every pu
 | Feature | Live | Result |
 |---|---|---|
 | Workspaces | yes | create, update, re-plan with no changes, import, destroy |
+| Workspace members | yes | add, change role, re-plan with no changes, import, remove |
 | CI login identities (`ci-federation`) | yes | create, re-plan with no changes, import, destroy |
 | Compliance API | yes | enable, disable |
 | OpenTelemetry export | yes | create, update, write-only auth header (never in state), destroy |
 | Workspace spend limits | blocked | the API returns 403 until Anthropic enables it for the org |
 | Org webhook | blocked | the API returns 404 until Anthropic enables it for the org |
 | CMEK (customer-managed key) | blocked | the API returns 404 until Anthropic enables it for the org |
-| Workspace members | not yet | needs a second user in the test org |
 | Per-user spend limits | not yet | needs a Claude Enterprise org |
 
 Offline, every module and stack has `terraform test` with a mock provider, plus Python tests for import, format and consistency checks. Both CI pipelines are linted.
