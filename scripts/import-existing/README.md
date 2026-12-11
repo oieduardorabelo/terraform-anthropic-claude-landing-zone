@@ -21,6 +21,7 @@ Read the plan. Every `create` and `update` must be one you expect.
 
 Why `fetch_memberships.py`? Provider `anthropic` 0.1.0 has **no data source** that lists workspace members or workspace service accounts. The script calls the same API the provider uses:
 `GET /v1/organizations/workspaces/{id}/members` and `GET /v1/organizations/workspaces/{id}/service_accounts`.
+Upstream [PR #12](https://github.com/anthropics/terraform-provider-anthropic/pull/12) adds `anthropic_workspace_members` and `anthropic_workspace_service_accounts`. After a release with them, `discover/` can read memberships and this script goes away.
 
 All scripts are Python 3.10+, stdlib only.
 

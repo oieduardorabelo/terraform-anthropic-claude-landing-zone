@@ -29,7 +29,7 @@
       ],
       "name": "Data Team",
       "service_accounts": [
-        {"implicit": false, "service_account_id": "svac_02Etl", "workspace_role": "workspace_developer"},
+        {"implicit": null, "service_account_id": "svac_02Etl", "workspace_role": "workspace_developer"},
         {"implicit": true, "service_account_id": "svac_01CiBot", "workspace_role": "workspace_user"}
       ],
       "tags": {"tier": "dev"}
@@ -45,7 +45,7 @@
       ],
       "name": "Prod API",
       "service_accounts": [
-        {"implicit": false, "service_account_id": "svac_01CiBot", "workspace_role": "workspace_admin"}
+        {"implicit": null, "service_account_id": "svac_01CiBot", "workspace_role": "workspace_admin"}
       ],
       "tags": {"tier": "prod"}
     },

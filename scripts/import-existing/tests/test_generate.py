@@ -363,7 +363,10 @@ class FetchMemberships(unittest.TestCase):
                 {"data": [{"user_id": "user_b", "workspace_role": "workspace_developer"}], "has_more": False},
             "/v1/organizations/workspaces/wrkspc_1/service_accounts?limit=100":
                 {"data": [{"service_account_id": "svac_a", "workspace_role": "workspace_user", "implicit": True,
-                           "created_by_actor_id": "user_x"}], "has_more": False},
+                           "created_by_actor_id": "user_x"}], "next_page": "cur_2"},
+            "/v1/organizations/workspaces/wrkspc_1/service_accounts?limit=100&page=cur_2":
+                {"data": [{"service_account_id": "svac_b", "workspace_role": "workspace_developer",
+                           "implicit": None}], "next_page": None},
         }
         calls = []
 
@@ -380,8 +383,9 @@ class FetchMemberships(unittest.TestCase):
         ])
         self.assertEqual(org["workspaces"][1]["service_accounts"], [
             {"service_account_id": "svac_a", "workspace_role": "workspace_user", "implicit": True},
+            {"service_account_id": "svac_b", "workspace_role": "workspace_developer", "implicit": None},
         ])
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), 4)
 
     def test_needs_token(self):
         import os
