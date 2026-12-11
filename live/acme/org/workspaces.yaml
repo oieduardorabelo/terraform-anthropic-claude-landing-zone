@@ -21,7 +21,7 @@ workspaces:
     name: Payments Prod
     tier: prod
     members:
-      user_01AcmeCarlaPaymentsDev000: workspace_user
+      user_01AcmeCarlaPaymentsDev000: workspace_developer
     tags:
       cost-centre: cc-4410
   data-dev:
