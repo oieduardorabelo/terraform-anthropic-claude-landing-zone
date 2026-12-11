@@ -7,7 +7,7 @@ Creates:
 - `anthropic_federation_issuer.this`: trusts the CI OIDC issuer.
 - `anthropic_service_account.this`: the identity the pipeline acts as (`organization_role = "developer"`).
 - `anthropic_workspace_service_account.this`: makes the service account a `workspace_developer` in `workspace_id`.
-- `anthropic_federation_rule.this`: maps "this repo, this branch" to the service account, scope `workspace:developer`, enabled in `workspace_id` only.
+- `anthropic_federation_rule.this`: maps "this repo (by ID), this branch, these events" to the service account, scope `workspace:developer`, enabled in `workspace_id` only.
 
 ## Why not org:admin
 
@@ -31,18 +31,22 @@ What it can not do: manage organization resources (workspaces, members, service 
 
 ## Match rule
 
-One lookup table in `main.tf` (`local.platforms`) holds the facts per `ci_platform`. The rule matches only on exact `claims`, never a wildcard subject.
+One lookup table in `main.tf` (`local.platforms`) holds the facts per `ci_platform`. The rule matches exact `claims` plus a CEL `condition` for the events. Never a wildcard subject.
 
-| ci_platform | Default issuer | Claims matched |
-| --- | --- | --- |
-| `github` | `https://token.actions.githubusercontent.com` | `repository = <owner/repo>`, `ref = refs/heads/<branch>` |
-| `gitlab` | none, `issuer_url` required (gitlab.com or self-managed host) | `project_path = <group/project>`, `ref = <branch>`, `ref_type = branch`, `ref_protected = "true"` |
+| ci_platform | Default issuer | Claims matched | Events allowed (default) |
+| --- | --- | --- | --- |
+| `github` | `https://token.actions.githubusercontent.com` | `repository`, `repository_id`, `repository_owner_id`, `ref = refs/heads/<branch>` | `event_name` in `push`, `workflow_dispatch`, `schedule` |
+| `gitlab` | none, `issuer_url` required (gitlab.com or self-managed host) | `project_path`, `project_id`, `namespace_id`, `ref = <branch>`, `ref_type = branch`, `ref_protected = "true"` | `pipeline_source` in `push`, `web`, `schedule` |
+
+Why IDs: names can be reused. If someone deletes or renames a repo, a new repo can take the old name. IDs never change and are never reused, so only the real repo gets a token.
+
+Why events: some events run with the main branch ref but can run code from a pull request. GitHub `pull_request_target` is one. The default list leaves them out. Set `events` to change the list.
 
 Why claims and not `subject_prefix` for GitHub: GitHub writes `sub` in more than one format (`ref:`, `environment:`, `pull_request`, and an immutable `OWNER@ID/REPO@ID` form for new repos). Anthropic's own Terraform example matches claims for the same reason.
 
 Claim sources: [GitHub OIDC reference](https://docs.github.com/en/actions/reference/security/oidc), [GitLab ID token claims](https://docs.gitlab.com/ci/secrets/id_token_authentication/).
 
-Inputs reject: unknown `ci_platform`, `gitlab` with no `issuer_url`, non-https `issuer_url`, empty or wildcard `repository` / `branch` / `audience`, `repository` without an owner/group, bad `service_account_name`, `workspace_id` not like `wrkspc_...`.
+Inputs reject: unknown `ci_platform`, `gitlab` with no `issuer_url`, non-https `issuer_url`, empty or wildcard `repository` / `branch` / `audience`, `repository` without an owner/group, non-numeric `repository_id` / `owner_id`, empty or wildcard `events`, bad `service_account_name`, `workspace_id` not like `wrkspc_...`.
 
 ## Inputs
 
@@ -51,6 +55,9 @@ Inputs reject: unknown `ci_platform`, `gitlab` with no `issuer_url`, non-https `
 | `ci_platform` | string | - | `github` or `gitlab`. |
 | `issuer_url` | string | `null` | Required for `gitlab`. Overrides the GitHub default (for GitHub Enterprise Server). |
 | `repository` | string | - | `owner/repo` (GitHub) or `group[/subgroup]/project` (GitLab). |
+| `repository_id` | string | - | Numeric. GitHub: `gh api repos/OWNER/REPO --jq .id`. GitLab: project ID (Settings > General). |
+| `owner_id` | string | - | Numeric. GitHub: `gh api repos/OWNER/REPO --jq .owner.id`. GitLab: namespace (group) ID. |
+| `events` | list(string) | `null` | Events that may get a token. `null` = platform default (table above). |
 | `branch` | string | `main` | One exact branch. On GitLab it must be protected. |
 | `workspace_id` | string | - | `wrkspc_...` the tokens are scoped to. |
 | `service_account_name` | string | - | Slug. Issuer is `<name>-issuer`, rule is `<name>-rule`. |
@@ -73,6 +80,8 @@ module "ci" {
   ci_platform          = "gitlab"
   issuer_url           = "https://gitlab.com"
   repository           = "acme/platform/agents"
+  repository_id        = "4242"
+  owner_id             = "1717"
   branch               = "main"
   workspace_id         = "wrkspc_01AbCdEf23GhIj"
   service_account_name = "agents-ci"
@@ -159,13 +168,10 @@ Renames are destroy and create of protected resources. The service account, issu
 
 The module does not set `create_before_destroy` on the service account: two service accounts that are not archived can not share a name, and protection blocks the replace anyway. To really replace one, first turn protection off: [Destroy or replace a protected resource](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/operations#destroy-or-replace-a-protected-resource).
 
-## Known gap
-
-The rule matches names only (`repository` / `project_path` and `ref`). Names can be reused after a rename or delete. A later version should add ID claims (GitLab `project_id`, GitHub `repository_id`) and pin the event (GitHub `event_name`, GitLab `pipeline_source`). Anthropic's own example matches `repository_id`, `repository_owner_id`, `ref` and `event_name`.
-
 ## Open items
 
 - **Default audience.** With `audience = null`, the rule falls back to "Anthropic's expected audience for the issuer". The docs do not say what that value is. Anthropic's GitHub guide uses `https://api.anthropic.com`. Set `audience` to that and use the same `aud` in the pipeline until confirmed.
+- **GitLab claim types.** `project_id` and `namespace_id` are strings in GitLab's sample token, like `ref_protected`. Same check as below.
 - **GitLab `ref_protected` type.** GitLab's sample token shows `"ref_protected": "false"` (a string), but the claim table reads like a boolean. `claims` matches strings only. Decode a real token once and check. If it is a boolean, the match will fail; switch to a CEL `condition`.
 - **Shared issuer check.** Anthropic rejects rules on shared issuers (GitHub Actions, gitlab.com) that do not name your repo. We name the repo, but the exact server check is not documented.
 - **GitLab guide.** Anthropic has no GitLab-specific WIF page. GitLab settings here come from GitLab docs and the generic OIDC rules.

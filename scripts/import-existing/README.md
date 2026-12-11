@@ -14,9 +14,9 @@ Read the plan. Every `create` and `update` must be one you expect.
 
 | Path | What it does |
 |---|---|
-| `discover/` | Terraform root with no resources. Reads workspaces, users (with org role) and service accounts with data sources. Writes one output, `org`. |
+| `discover/` | Terraform root with no resources. Reads workspaces, users (with org role), service accounts, federation issuers and rules with data sources. Writes one output, `org`. |
 | `fetch_memberships.py` | Adds workspace members and workspace service accounts to `org.json`. Read-only Admin API calls with an `org:admin` access token. |
-| `generate.py` | Reads `org.json`, writes `workspaces.yaml` and `imports.tf`. |
+| `generate.py` | Reads `org.json`, writes `workspaces.yaml` and `imports.tf`. Reads tier rules from `modules/policy/policy.json` and CI facts from `modules/ci-federation/platforms.json`. |
 | `tests/` | Offline tests with a recorded fixture. |
 
 Why `fetch_memberships.py`? Provider `anthropic` 0.1.0 has **no data source** that lists workspace members or workspace service accounts. The script calls the same API the provider uses:
@@ -67,11 +67,15 @@ Token command source: [CLI authentication, Admin access](https://platform.claude
   - implicit service account memberships (`implicit = true`). Every service account has one in the default workspace; it cannot be removed.
   - archived workspaces (not read).
 
-## Known gap: pipeline identities
+## Pipeline identities
 
-A pipeline identity made by `ci-federation` (service account, issuer, rule) is imported as a plain workspace service account. The issuer, the rule and the org-level service account are not imported.
+A pipeline identity made by `modules/ci-federation` (issuer + service account + rule) comes back as a `ci:` block, with 4 imports under `module.workspace_ci["<key>"]`. The script matches it only when all of these are true:
 
-What to do: add the `ci:` block back to the workspace in `workspaces.yaml`, remove that service account from `service_accounts`, and import the four `module.workspace_ci[...]` resources by hand. Or let the plan create a new identity, then archive the old one in the Console.
+- the rule has scope `workspace:developer` and is bound to this one workspace;
+- names are `<key>-ci`, `<key>-ci-issuer`, `<key>-ci-rule`;
+- claims are repo name, repo ID, owner ID and ref of one platform in `modules/ci-federation/platforms.json`, plus an event condition.
+
+Anything else stays a plain workspace service account, with a `ci_not_matched` warning. The rule and issuer stay out of Terraform.
 
 ## Warnings
 
@@ -83,6 +87,7 @@ What to do: add the `ci:` block back to the workspace in `workspaces.yaml`, remo
 | `key_renamed` | Two names gave the same key. | Rename the key in YAML and in `imports.tf` if you want. |
 | `skipped_default` | Default workspace left out. | Nothing. |
 | `skipped_org_role` | Member is an org admin or billing member; left out. | Nothing. Manage their access through the org role. |
+| `ci_not_matched` | A service account is the target of a federation rule that is not a `ci-federation` identity (made by hand, or by an older version). | Nothing, or recreate it with a `ci:` block and archive the old one in the Console. |
 
 Exit code 0 = files written. Exit code 2 = bad input (message says why); nothing written.
 

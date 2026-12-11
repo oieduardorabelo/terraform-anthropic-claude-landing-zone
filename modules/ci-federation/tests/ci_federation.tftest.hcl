@@ -3,6 +3,8 @@ mock_provider "anthropic" {}
 variables {
   ci_platform          = "github"
   repository           = "example-org/infra"
+  repository_id        = "123456"
+  owner_id             = "7890"
   workspace_id         = "wrkspc_01AbCdEf23GhIj"
   service_account_name = "infra-ci"
 }
@@ -17,10 +19,17 @@ run "github_happy_path" {
 
   assert {
     condition = anthropic_federation_rule.this.match.claims == tomap({
-      repository = "example-org/infra"
-      ref        = "refs/heads/main"
+      repository          = "example-org/infra"
+      repository_id       = "123456"
+      repository_owner_id = "7890"
+      ref                 = "refs/heads/main"
     })
     error_message = "github match claims are wrong."
+  }
+
+  assert {
+    condition     = anthropic_federation_rule.this.match.condition == "claims.event_name in [\"push\",\"workflow_dispatch\",\"schedule\"]"
+    error_message = "github rule must pin the default events (no pull_request_target)."
   }
 
   assert {
@@ -105,11 +114,18 @@ run "gitlab_happy_path" {
   assert {
     condition = anthropic_federation_rule.this.match.claims == tomap({
       project_path  = "platform/sub/infra"
+      project_id    = "123456"
+      namespace_id  = "7890"
       ref           = "main"
       ref_type      = "branch"
       ref_protected = "true"
     })
     error_message = "gitlab match claims are wrong."
+  }
+
+  assert {
+    condition     = anthropic_federation_rule.this.match.condition == "claims.pipeline_source in [\"push\",\"web\",\"schedule\"]"
+    error_message = "gitlab rule must pin the default events (no merge_request_event)."
   }
 
   assert {
@@ -217,4 +233,57 @@ run "wildcard_audience_fails" {
   }
 
   expect_failures = [var.audience]
+}
+
+run "custom_events" {
+  command = plan
+
+  variables {
+    events = ["push"]
+  }
+
+  assert {
+    condition     = anthropic_federation_rule.this.match.condition == "claims.event_name in [\"push\"]"
+    error_message = "events must replace the platform default."
+  }
+}
+
+run "empty_events_fails" {
+  command = plan
+
+  variables {
+    events = []
+  }
+
+  expect_failures = [var.events]
+}
+
+run "wildcard_event_fails" {
+  command = plan
+
+  variables {
+    events = ["*"]
+  }
+
+  expect_failures = [var.events]
+}
+
+run "non_numeric_repository_id_fails" {
+  command = plan
+
+  variables {
+    repository_id = "example-org/infra"
+  }
+
+  expect_failures = [var.repository_id]
+}
+
+run "non_numeric_owner_id_fails" {
+  command = plan
+
+  variables {
+    owner_id = "example-org"
+  }
+
+  expect_failures = [var.owner_id]
 }

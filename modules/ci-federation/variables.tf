@@ -35,6 +35,37 @@ variable "repository" {
   }
 }
 
+variable "repository_id" {
+  description = "Numeric ID of the repository. GitHub: gh api repos/OWNER/REPO --jq .id. GitLab: the project ID (Settings > General). Stays the same when the repo is renamed."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.repository_id))
+    error_message = "repository_id must be the numeric repository (GitHub) or project (GitLab) ID."
+  }
+}
+
+variable "owner_id" {
+  description = "Numeric ID of the repository owner. GitHub: gh api repos/OWNER/REPO --jq .owner.id. GitLab: the namespace (group) ID of the project."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.owner_id))
+    error_message = "owner_id must be the numeric owner (GitHub) or namespace (GitLab) ID."
+  }
+}
+
+variable "events" {
+  description = "Pipeline events that may get a token. Null uses the platform default: github push, workflow_dispatch, schedule; gitlab push, web, schedule."
+  type        = list(string)
+  default     = null
+
+  validation {
+    condition     = var.events == null || (length(var.events) > 0 && alltrue([for e in coalesce(var.events, ["x"]) : can(regex("^[a-z_]+$", e))]))
+    error_message = "events must be null or a non-empty list of event names (lowercase letters and underscores)."
+  }
+}
+
 variable "branch" {
   description = "Branch the pipeline runs from. Only this branch can get a token. For gitlab it must also be a protected branch."
   type        = string

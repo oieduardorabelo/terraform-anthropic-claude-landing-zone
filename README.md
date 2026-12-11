@@ -29,7 +29,7 @@ Many companies have both: claude.ai for their people, and a Claude Platform org 
 
 - **One file to read.** All workspaces and members live in `workspaces.yaml`. Git history is your audit log.
 - **Guardrails, not good intentions.** Each workspace has a tier: `sandbox`, `dev` or `prod`. The tier sets the allowed roles, the color and the spend limit. A pull request that breaks a rule fails before review.
-- **No stored keys in CI.** Pipelines log in with their own OIDC token (GitHub Actions or GitLab CI). Tokens are short-lived.
+- **No stored keys in CI.** Pipelines log in with their own OIDC token (GitHub Actions or GitLab CI). Tokens are short-lived. Login rules match the repo by ID, not by name, and only for safe events.
 - **Safe applies.** A person reads the plan. CI applies that exact plan, nothing else.
 - **Drift is caught.** A daily plan fails if someone changed the org by hand.
 - **Hard to delete by mistake.** Workspaces, service accounts and federation rules have deletion protection on.
@@ -132,7 +132,6 @@ Diagrams: edit the `.excalidraw` files in [excalidraw.com](https://excalidraw.co
 | SSO/SCIM, Claude Code managed settings, org invites | The provider has no resources for them. |
 | RBAC groups | They need an Enterprise Admin API key with RBAC scopes. CI logs in with an `org:admin` federation token. |
 | Managed Agents | They need their own identity and their own state (agent state holds prompts). |
-| Strict CI rule for workspaces | `ci-federation` rules match repo and branch names only. The `org:admin` rule in the bootstrap runbook uses ID claims. |
 
 ## License
 
