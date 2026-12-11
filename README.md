@@ -37,12 +37,21 @@ Many companies have both: claude.ai for their people, and a Claude Platform org 
 
 ## Tested
 
-| Check | Result |
-|---|---|
-| Live Claude Platform org | plan, apply, re-plan with no changes, import (workspaces and CI identities) with no changes, destroy |
-| Offline (every pull request) | `terraform test` for each module and stack, Python tests for import, format and consistency checks |
-| CI pipelines | GitHub Actions and GitLab CI, both linted |
-| Claude Enterprise org | not tested yet (per-user spend limits) |
+Live tests ran against a real Claude Platform org. Offline tests run on every pull request.
+
+| Feature | Live | Result |
+|---|---|---|
+| Workspaces | yes | create, update, re-plan with no changes, import, destroy |
+| CI login identities (`ci-federation`) | yes | create, re-plan with no changes, import, destroy |
+| Compliance API | yes | enable, disable |
+| OpenTelemetry export | yes | create, update, write-only auth header (never in state), destroy |
+| Workspace spend limits | blocked | the API returns 403 until Anthropic enables it for the org |
+| Org webhook | blocked | the API returns 404 until Anthropic enables it for the org |
+| CMEK (customer-managed key) | blocked | the API returns 404 until Anthropic enables it for the org |
+| Workspace members | not yet | needs a second user in the test org |
+| Per-user spend limits | not yet | needs a Claude Enterprise org |
+
+Offline, every module and stack has `terraform test` with a mock provider, plus Python tests for import, format and consistency checks. Both CI pipelines are linted.
 
 Provider is pinned to `= 0.1.0` (public beta). Upgrade on purpose.
 
