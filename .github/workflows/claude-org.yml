@@ -55,6 +55,8 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - name: Offline checks (scripts/check.sh)
         run: ./scripts/check.sh
+      - name: check.sh works with one CI file (scripts/tests/one-ci-file.sh)
+        run: ./scripts/tests/one-ci-file.sh
 
   plan:
     needs: [check]

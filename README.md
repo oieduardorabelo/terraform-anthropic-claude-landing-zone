@@ -109,6 +109,7 @@ terramate.tm.hcl   provider version, state backend (gitlab | s3) and shared valu
 scripts/
   check.sh               offline checks (same command on your laptop and in CI)
   check-consistency.ts   values that CI files and Terramate must share
+  tests/one-ci-file.sh   check.sh must pass with only one of the two CI files (runs in GitHub CI)
   ci/anthropic-login.sh  CI OIDC token -> Anthropic login
   import-existing/       bring an existing org under Terraform
 schema/            provider schema (the source for argument names) and lock file
