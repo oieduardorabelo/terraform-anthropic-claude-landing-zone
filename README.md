@@ -75,3 +75,7 @@ Rules for changes: [CONVENTIONS.md](CONVENTIONS.md). Module docs: `modules/*/REA
 | RBAC groups | They need an Enterprise Admin API key with RBAC scopes, and CI logs in with an org:admin federation token. |
 | Managed Agents resources | They need a separate identity and a separate state (agent state holds prompts). Planned for later. |
 | The `ci-federation` rule | It matches repo and branch names only. ID claims and event pinning come later. The org-admin rule in the bootstrap runbook already uses ID claims. |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
