@@ -1,0 +1,5 @@
+# False positives (generic-api-key): fixture workspace IDs in old test files.
+# Current files use an inline `betterleaks:allow` comment instead.
+cf40f089157e5dbd17227403593e1061df855d1e:scripts/import-existing/tests/generate.test.ts:generic-api-key:73
+0a6e965117c401a0dc50faa2f71589f3db5d60a2:scripts/import-existing/tests/test_generate.py:generic-api-key:85
+0a6e965117c401a0dc50faa2f71589f3db5d60a2:scripts/import-existing/tests/test_generate.py:generic-api-key:86

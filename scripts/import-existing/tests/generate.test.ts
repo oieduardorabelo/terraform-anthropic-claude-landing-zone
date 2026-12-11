@@ -70,7 +70,8 @@ describe("happy path", () => {
   test("yaml text", () => expect(yaml).toBe(EXPECTED_YAML));
 
   test("workspace imports", () => {
-    for (const [key, id] of [["data-team", "wrkspc_01Data"], ["prod-api", "wrkspc_02Prod"], ["prod-api-2", "wrkspc_03ProdApi"]]) {
+    // Fixture workspace IDs, not secrets. betterleaks:allow
+    for (const [key, id] of [["data-team", "wrkspc_01Data"], ["prod-api", "wrkspc_02Prod"], ["prod-api-2", "wrkspc_03ProdApi"]]) { // betterleaks:allow
       expect(imports).toContain(`import {\n  to = module.workspace["${key}"].anthropic_workspace.this\n  id = "${id}"\n}`);
     }
   });

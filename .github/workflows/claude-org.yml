@@ -34,6 +34,8 @@ env:
   TERRAMATE_VERSION: "0.17.4"
   BUN_VERSION: "1.4.5"
   TYPESCRIPT_VERSION: "7.0.2"
+  BETTERLEAKS_VERSION: "1.10.1"
+  BETTERLEAKS_SHA256: "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"
   TF_IN_AUTOMATION: "1"
   ANTHROPIC_OIDC_AUDIENCE: https://api.anthropic.com # = global.anthropic_oidc_audience
 
@@ -43,6 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # betterleaks scans every commit
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
@@ -50,6 +54,10 @@ jobs:
       - uses: terramate-io/terramate-action@v2
         with:
           version: ${{ env.TERRAMATE_VERSION }}
+      - name: Install betterleaks (scripts/ci/install-betterleaks.sh)
+        run: |
+          BETTERLEAKS_INSTALL_DIR="$RUNNER_TEMP/bin" ./scripts/ci/install-betterleaks.sh
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
