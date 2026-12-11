@@ -64,7 +64,7 @@ Inputs reject: unknown `ci_platform`, `gitlab` with no `issuer_url`, non-https `
 
 ## Example
 
-Apply once at a terminal signed in as an org admin (`ant auth login --profile admin --scope org:admin`).
+Apply once at a terminal signed in as an org admin (`ant auth login --profile admin --admin`).
 
 ```hcl
 module "ci" {
