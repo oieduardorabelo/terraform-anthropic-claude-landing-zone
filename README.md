@@ -39,7 +39,7 @@ Many companies have both: claude.ai for their people, and a Claude Platform org 
 
 | Check | Result |
 |---|---|
-| Live Claude Platform org | plan, apply, re-plan with no changes, import with no changes, destroy |
+| Live Claude Platform org | plan, apply, re-plan with no changes, import (workspaces and CI identities) with no changes, destroy |
 | Offline (every pull request) | `terraform test` for each module and stack, Python tests for import, format and consistency checks |
 | CI pipelines | GitHub Actions and GitLab CI, both linted |
 | Claude Enterprise org | not tested yet (per-user spend limits) |

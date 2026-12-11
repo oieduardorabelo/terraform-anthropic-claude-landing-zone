@@ -77,6 +77,8 @@ A pipeline identity made by `modules/ci-federation` (issuer + service account + 
 
 Anything else stays a plain workspace service account, with a `ci_not_matched` warning. The rule and issuer stay out of Terraform.
 
+The first plan shows one update on each imported rule: it sets `workspace_id` to the same workspace. The provider does not read that input back on import. Nothing changes in the org, and the next plan is clean.
+
 ## Warnings
 
 | Warning | Meaning | What to do |
