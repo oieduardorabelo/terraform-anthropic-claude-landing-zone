@@ -27,10 +27,7 @@ echo "== no secrets (betterleaks: every commit, then files git would commit)"
 # CI clones full history (fetch-depth: 0 / GIT_DEPTH: 0) so every commit is scanned.
 betterleaks git . --no-banner --redact --log-level warn
 secret_tmp="$(mktemp -d)"
-git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do
-  [ -e "$f" ] && printf '%s\0' "$f"
-done | tar --null -T - -cf - | tar -xf - -C "$secret_tmp"
-cp .betterleaksignore "$secret_tmp/" 2>/dev/null || true
+scripts/lib/copy-commit-files.sh "$secret_tmp"
 betterleaks dir "$secret_tmp" --no-banner --redact --log-level warn || { rm -rf "$secret_tmp"; echo "secret above: remove it, and rotate it if it was real" >&2; exit 1; }
 rm -rf "$secret_tmp"
 
