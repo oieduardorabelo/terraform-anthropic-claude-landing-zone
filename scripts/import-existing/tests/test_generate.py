@@ -226,6 +226,102 @@ class BadInput(unittest.TestCase):
         self.assert_fails(["--org-plan", "console"], "policy file not found", policy=Path("/nonexistent/p.json"))
 
 
+def ci_org(**rule_changes):
+    """One workspace with a GitHub pipeline identity made by ci-federation."""
+    dev_color = json.loads(POLICY.read_text())["tiers"]["dev"]["display_color"]
+    rule = {
+        "id": "fdrl_01Pay", "name": "payments-ci-rule", "issuer_id": "fdis_01Pay",
+        "oauth_scope": "workspace:developer", "workspace_ids": ["wrkspc_01Pay"], "all_workspaces": False,
+        "service_account_id": "svac_09Ci",
+        "claims": {"repository": "acme/pay", "repository_id": "11", "repository_owner_id": "22",
+                   "ref": "refs/heads/main"},
+        "condition": 'claims.event_name in ["push","workflow_dispatch","schedule"]',
+    }
+    rule.update(rule_changes)
+    return {
+        "workspaces": [{
+            "id": "wrkspc_01Pay", "name": "Payments", "display_color": dev_color, "tags": {"tier": "dev"},
+            "is_default": False, "members": [],
+            "service_accounts": [{"service_account_id": "svac_09Ci", "workspace_role": "workspace_developer",
+                                  "implicit": False}],
+        }],
+        "users": {},
+        "service_accounts": {"svac_09Ci": "payments-ci"},
+        "federation_issuers": {"fdis_01Pay": {"name": "payments-ci-issuer",
+                                              "issuer_url": "https://token.actions.githubusercontent.com"}},
+        "federation_rules": [rule],
+    }
+
+
+def build_ci(org):
+    return generate.build(org, generate.load_policy(POLICY), "dev")
+
+
+class CiIdentities(unittest.TestCase):
+    def test_github_identity_becomes_ci_block(self):
+        ws = build_ci(ci_org()).workspaces[0]
+        self.assertEqual(ws.ci, generate.Ci("acme/pay", "11", "22", "main", None, "svac_09Ci", "fdis_01Pay", "fdrl_01Pay"))
+        self.assertEqual(ws.service_accounts, {})
+
+    def test_yaml_and_imports(self):
+        result = build_ci(ci_org())
+        yaml = generate.render_yaml(result, "console", {})
+        self.assertIn('    ci:\n      repository: "acme/pay"\n      repository_id: "11"\n      owner_id: "22"\n'
+                      '      branch: "main"\n', yaml)
+        self.assertNotIn("events", yaml)
+        imports = generate.render_imports(result)
+        mod = 'module.workspace_ci["payments"]'
+        for to, id_ in [(f"{mod}.anthropic_federation_issuer.this", "fdis_01Pay"),
+                        (f"{mod}.anthropic_service_account.this", "svac_09Ci"),
+                        (f"{mod}.anthropic_workspace_service_account.this", "wrkspc_01Pay/svac_09Ci"),
+                        (f"{mod}.anthropic_federation_rule.this", "fdrl_01Pay")]:
+            self.assertIn(f'  to = {to}\n  id = "{id_}"', imports)
+        self.assertNotIn('anthropic_workspace_service_account.this["svac_09Ci"]', imports)
+
+    def test_custom_events_kept(self):
+        ws = build_ci(ci_org(condition='claims.event_name in ["push"]')).workspaces[0]
+        self.assertEqual(ws.ci.events, ["push"])
+        self.assertIn('      events: ["push"]', generate.render_yaml(build_ci(ci_org(condition='claims.event_name in ["push"]')), "console", {}))
+
+    def test_gitlab_identity(self):
+        org = ci_org(claims={"project_path": "acme/sub/pay", "project_id": "11", "namespace_id": "22",
+                             "ref": "main", "ref_type": "branch", "ref_protected": "true"},
+                     condition='claims.pipeline_source in ["push","web","schedule"]')
+        org["federation_issuers"]["fdis_01Pay"]["issuer_url"] = "https://gitlab.example.com"
+        ws = build_ci(org).workspaces[0]
+        self.assertEqual((ws.ci.repository, ws.ci.branch, ws.ci.events), ("acme/sub/pay", "main", None))
+
+    def assert_not_matched(self, org, reason):
+        result = build_ci(org)
+        ws = result.workspaces[0]
+        self.assertIsNone(ws.ci)
+        self.assertEqual(ws.service_accounts, {"svac_09Ci": "workspace_developer"})
+        lines = result.warnings[generate.Warn.CI_NOT_MATCHED]
+        self.assertEqual(len(lines), 1)
+        self.assertIn(reason, lines[0])
+
+    def test_rule_without_ids_not_matched(self):
+        self.assert_not_matched(ci_org(claims={"repository": "acme/pay", "ref": "refs/heads/main"}),
+                                "claims do not match")
+
+    def test_rule_without_event_condition_not_matched(self):
+        self.assert_not_matched(ci_org(condition=None), "without an event condition")
+
+    def test_other_names_not_matched(self):
+        self.assert_not_matched(ci_org(name="hand-made-rule"), "issuer/rule names")
+
+    def test_org_wide_rule_not_matched(self):
+        self.assert_not_matched(ci_org(all_workspaces=True), "one workspace")
+
+    def test_other_scope_not_matched(self):
+        self.assert_not_matched(ci_org(oauth_scope="workspace:inference"), "scope")
+
+    def test_facts_shared_with_module(self):
+        facts = generate.load_ci_facts()
+        self.assertEqual(set(facts["platforms"]), {"github", "gitlab"})
+        self.assertEqual(facts["fixed"]["oauth_scope"], "workspace:developer")
+
+
 class Slug(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(generate.slug("Data Team"), "data-team")

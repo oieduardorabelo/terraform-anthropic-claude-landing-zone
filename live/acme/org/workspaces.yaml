@@ -1,5 +1,7 @@
 # Acme Corp workspaces (SIMULATION: user and service account IDs are fake).
 # tier: sandbox | dev | prod. Rules per tier: modules/policy/policy.json.
+# ci (optional): a pipeline identity for the workspace. repository_id and owner_id
+# are numeric and never change on rename. events (optional) overrides the default.
 org_plan: console
 workspaces:
   platform-sandbox:
@@ -16,6 +18,8 @@ workspaces:
       user_01AcmeBrunoEngineer000000: workspace_restricted_developer
     ci:
       repository: acme-example/payments-agents
+      repository_id: "100000001"   # gh api repos/OWNER/REPO --jq .id
+      owner_id: "100000002"        # gh api repos/OWNER/REPO --jq .owner.id
       branch: main
   payments-prod:
     name: Payments Prod

@@ -2,41 +2,30 @@ locals {
   # Fixed values. Terraform (an OAuth caller) can only create rules with
   # workspace:developer or workspace:inference. org:admin rules must be made
   # in the Claude Console. See README "Why not org:admin".
-  oauth_scope       = "workspace:developer"
-  organization_role = "developer"
-  workspace_role    = "workspace_developer"
+  # Kept in platforms.json ("fixed"), which the import script reads too.
+  ci_facts          = jsondecode(file("${path.module}/platforms.json"))
+  oauth_scope       = local.ci_facts.fixed.oauth_scope
+  organization_role = local.ci_facts.fixed.organization_role
+  workspace_role    = local.ci_facts.fixed.workspace_role
 
   # One row per ci_platform. Pure data: no var references, so variable
   # validations can read it.
-  # Claim names: GitHub https://docs.github.com/en/actions/reference/security/oidc
-  #              GitLab https://docs.gitlab.com/ci/secrets/id_token_authentication/
-  platforms = {
-    github = {
-      default_issuer_url = "https://token.actions.githubusercontent.com"
-      repository_pattern = "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
-      repository_claim   = "repository"
-      ref_prefix         = "refs/heads/"
-      extra_claims       = {}
-    }
-    gitlab = {
-      default_issuer_url = null # self-managed hosts differ, so issuer_url is required
-      repository_pattern = "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$"
-      repository_claim   = "project_path"
-      ref_prefix         = ""
-      extra_claims = {
-        ref_type      = "branch"
-        ref_protected = "true"
-      }
-    }
-  }
+  platforms = local.ci_facts.platforms
 
   platform   = local.platforms[var.ci_platform]
   issuer_url = coalesce(var.issuer_url, local.platform.default_issuer_url)
 
   match_claims = merge(local.platform.extra_claims, {
-    (local.platform.repository_claim) = var.repository
-    ref                               = "${local.platform.ref_prefix}${var.branch}"
+    (local.platform.repository_claim)    = var.repository
+    (local.platform.repository_id_claim) = var.repository_id
+    (local.platform.owner_id_claim)      = var.owner_id
+    ref                                  = "${local.platform.ref_prefix}${var.branch}"
   })
+
+  events = coalesce(var.events, local.platform.default_events)
+
+  # A JSON list of strings is also a CEL list literal.
+  match_condition = "claims.${local.platform.event_claim} in ${jsonencode(local.events)}"
 
   description = "CI ${var.ci_platform}: ${var.repository} branch ${var.branch}"
 }
@@ -66,8 +55,9 @@ resource "anthropic_federation_rule" "this" {
   issuer_id   = anthropic_federation_issuer.this.id
 
   match = {
-    claims   = local.match_claims
-    audience = var.audience
+    claims    = local.match_claims
+    condition = local.match_condition
+    audience  = var.audience
   }
 
   oauth_scope  = local.oauth_scope

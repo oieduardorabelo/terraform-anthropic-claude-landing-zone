@@ -19,6 +19,12 @@ from enum import Enum
 from pathlib import Path
 
 DEFAULT_POLICY = Path(__file__).resolve().parent / ".." / ".." / "modules" / "policy" / "policy.json"
+# Claim names, default events and fixed values of modules/ci-federation (one source).
+CI_FACTS = Path(__file__).resolve().parent / ".." / ".." / "modules" / "ci-federation" / "platforms.json"
+# Names the root stack gives a workspace's pipeline identity: "<key>-ci" in
+# live/*/org/main.tf, plus "-issuer" / "-rule" in modules/ci-federation.
+CI_NAMES = {"service_account": "{key}-ci", "issuer": "{key}-ci-issuer", "rule": "{key}-ci-rule"}
+CONDITION_RE = re.compile(r"^claims\.([a-z_]+) in (\[.*\])$")
 # Org roles that already hold a role in every workspace. The API rejects
 # adding or removing them as workspace members, so they are not imported.
 # Values from the `role` attribute of the anthropic_organization_users data source.
@@ -27,6 +33,7 @@ ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 PLAIN_YAML_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
 YAML_RESERVED = {"true", "false", "null", "yes", "no", "on", "off", "y", "n", "~"}
 MODULE = 'module.workspace["{key}"]'
+CI_MODULE = 'module.workspace_ci["{key}"]'
 
 
 class InputError(Exception):
@@ -40,6 +47,7 @@ class Warn(Enum):
     KEY_RENAMED = "key_renamed"
     SKIPPED_DEFAULT = "skipped_default"
     SKIPPED_ORG_ROLE = "skipped_org_role"
+    CI_NOT_MATCHED = "ci_not_matched"
 
 
 # One table: header text for each warning kind.
@@ -51,6 +59,8 @@ WARN_HEADERS = {
     Warn.SKIPPED_DEFAULT: "org default workspace skipped (not managed by Terraform):",
     Warn.SKIPPED_ORG_ROLE: "member skipped: org admins and billing members hold a role in every workspace "
                            "(the API rejects managing them):",
+    Warn.CI_NOT_MATCHED: "service account is the target of a federation rule that is not a ci-federation identity. "
+                         "Kept as a workspace service account; the rule, issuer and service account stay out of Terraform:",
 }
 
 
@@ -63,6 +73,19 @@ class Policy:
 
 
 @dataclass
+class Ci:
+    """A pipeline identity made by modules/ci-federation."""
+    repository: str
+    repository_id: str
+    owner_id: str
+    branch: str
+    events: list[str] | None  # None = platform default
+    service_account_id: str
+    issuer_id: str
+    rule_id: str
+
+
+@dataclass
 class Workspace:
     key: str
     id: str
@@ -71,6 +94,7 @@ class Workspace:
     members: dict[str, str]
     service_accounts: dict[str, str]
     tags: dict[str, str]
+    ci: Ci | None = None
 
 
 @dataclass
@@ -143,7 +167,71 @@ def pick_tier(color: str, policy: Policy) -> str | None:
     return None
 
 
-def build(org: dict, policy: Policy, default_tier: str) -> Result:
+def load_ci_facts(path: Path = CI_FACTS) -> dict:
+    raw = load_json(path, "ci-federation platforms file")
+    try:
+        return {"fixed": raw["fixed"], "platforms": raw["platforms"]}
+    except (KeyError, TypeError) as e:
+        raise InputError(f"{path} has wrong shape (need fixed, platforms): {e}")
+
+
+def match_ci(rule: dict, key: str, ws_id: str, org: dict, facts: dict) -> tuple[Ci | None, str]:
+    """Ci when the rule is exactly what modules/ci-federation makes for `key`, else (None, reason)."""
+    names = {k: v.format(key=key) for k, v in CI_NAMES.items()}
+    sid = rule.get("service_account_id")
+    issuer = (org.get("federation_issuers") or {}).get(rule.get("issuer_id"), {})
+    if rule.get("oauth_scope") != facts["fixed"]["oauth_scope"]:
+        return None, f"scope {rule.get('oauth_scope')}"
+    if rule.get("all_workspaces") or rule.get("workspace_ids") != [ws_id]:
+        return None, "not bound to this one workspace"
+    if (org.get("service_accounts") or {}).get(sid) != names["service_account"]:
+        return None, f"service account name is not {names['service_account']}"
+    if issuer.get("name") != names["issuer"] or rule.get("name") != names["rule"]:
+        return None, f"issuer/rule names are not {names['issuer']} / {names['rule']}"
+    claims = rule.get("claims") or {}
+    for platform, f in facts["platforms"].items():
+        ids = (f["repository_claim"], f["repository_id_claim"], f["owner_id_claim"])
+        if set(claims) != set(ids) | {"ref"} | set(f["extra_claims"]):
+            continue
+        if any(claims.get(k) != v for k, v in f["extra_claims"].items()):
+            continue
+        if f["default_issuer_url"] and issuer.get("issuer_url") != f["default_issuer_url"]:
+            continue
+        ref = claims["ref"]
+        if not ref.startswith(f["ref_prefix"]):
+            continue
+        m = CONDITION_RE.match(rule.get("condition") or "")
+        if not m or m.group(1) != f["event_claim"]:
+            return None, f"{platform} rule without an event condition (made by an older version?)"
+        events = json.loads(m.group(2))
+        return Ci(
+            repository=claims[ids[0]], repository_id=claims[ids[1]], owner_id=claims[ids[2]],
+            branch=ref[len(f["ref_prefix"]):],
+            events=None if events == f["default_events"] else events,
+            service_account_id=sid, issuer_id=rule["issuer_id"], rule_id=rule["id"],
+        ), ""
+    return None, "claims do not match a ci_platform (repo name, repo ID, owner ID, ref)"
+
+
+def attach_ci(result: Result, org: dict, facts: dict) -> None:
+    """Move pipeline identities from service_accounts to ws.ci."""
+    rules = org.get("federation_rules") or []
+    if not isinstance(rules, list):
+        raise InputError("org.json 'federation_rules' must be a list. Run discover/ again.")
+    for ws in result.workspaces:
+        for rule in sorted(rules, key=lambda r: str(r.get("id"))):
+            sid = rule.get("service_account_id")
+            if sid not in ws.service_accounts or ws.id not in (rule.get("workspace_ids") or []):
+                continue
+            ci, reason = match_ci(rule, ws.key, ws.id, org, facts)
+            if ci and ws.ci is None and ws.service_accounts[sid] == facts["fixed"]["workspace_role"]:
+                ws.ci = ci
+                del ws.service_accounts[sid]
+            else:
+                result.warn(Warn.CI_NOT_MATCHED, f"{ws.key}: {sid} rule {rule.get('id')} ({reason or 'second identity'})")
+
+
+def build(org: dict, policy: Policy, default_tier: str, facts: dict | None = None) -> Result:
     if not isinstance(org, dict) or not isinstance(org.get("workspaces"), list):
         raise InputError("org.json must be an object with a 'workspaces' list (output of discover/)")
 
@@ -216,6 +304,7 @@ def build(org: dict, policy: Policy, default_tier: str) -> Result:
         result.workspaces.append(Workspace(key, ws_id, name, tier, members, service_accounts, tags))
 
     result.workspaces.sort(key=lambda ws: ws.key)
+    attach_ci(result, org, facts or load_ci_facts())
     return result
 
 
@@ -252,6 +341,14 @@ def render_yaml(result: Result, org_plan: str, labels: dict[str, str]) -> str:
             lines.append("    tags:")
             for k in sorted(ws.tags):
                 lines.append(f"      {scalar(k)}: {scalar(str(ws.tags[k]))}")
+        if ws.ci:
+            lines.append("    ci:")
+            lines.append(f"      repository: {json.dumps(ws.ci.repository)}")
+            lines.append(f"      repository_id: {json.dumps(ws.ci.repository_id)}")
+            lines.append(f"      owner_id: {json.dumps(ws.ci.owner_id)}")
+            lines.append(f"      branch: {json.dumps(ws.ci.branch)}")
+            if ws.ci.events is not None:
+                lines.append(f"      events: {json.dumps(ws.ci.events)}")
     return "\n".join(lines) + "\n"
 
 
@@ -268,6 +365,12 @@ def render_imports(result: Result) -> str:
             imp(f'{mod}.anthropic_workspace_member.this["{uid}"]', f"{ws.id}/{uid}")
         for sid in sorted(ws.service_accounts):
             imp(f'{mod}.anthropic_workspace_service_account.this["{sid}"]', f"{ws.id}/{sid}")
+        if ws.ci:
+            ci_mod = CI_MODULE.format(key=ws.key)
+            imp(f"{ci_mod}.anthropic_federation_issuer.this", ws.ci.issuer_id)
+            imp(f"{ci_mod}.anthropic_service_account.this", ws.ci.service_account_id)
+            imp(f"{ci_mod}.anthropic_workspace_service_account.this", f"{ws.id}/{ws.ci.service_account_id}")
+            imp(f"{ci_mod}.anthropic_federation_rule.this", ws.ci.rule_id)
     return "\n".join(blocks)
 
 

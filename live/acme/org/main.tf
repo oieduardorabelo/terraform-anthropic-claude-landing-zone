@@ -35,7 +35,10 @@ module "workspace_ci" {
   issuer_url           = local.ci_issuer_url
   audience             = local.oidc_audience
   repository           = each.value.ci.repository
+  repository_id        = each.value.ci.repository_id
+  owner_id             = each.value.ci.owner_id
   branch               = each.value.ci.branch
+  events               = try(each.value.ci.events, null)
   workspace_id         = module.workspace[each.key].id
   service_account_name = "${each.key}-ci"
 }

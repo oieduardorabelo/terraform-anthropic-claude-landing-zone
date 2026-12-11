@@ -1,0 +1,43 @@
+{
+  "_comment": "Facts per CI platform. Read by main.tf and scripts/import-existing/generate.py. Claim names: GitHub https://docs.github.com/en/actions/reference/security/oidc, GitLab https://docs.gitlab.com/ci/secrets/id_token_authentication/. IDs never change on rename. default_events leave out events that run with the main ref but can run pull request code (GitHub pull_request_target, GitLab merge_request_event). fixed: values the module enforces (no input).",
+  "fixed": {
+    "oauth_scope": "workspace:developer",
+    "organization_role": "developer",
+    "workspace_role": "workspace_developer"
+  },
+  "platforms": {
+    "github": {
+      "default_issuer_url": "https://token.actions.githubusercontent.com",
+      "repository_pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
+      "repository_claim": "repository",
+      "repository_id_claim": "repository_id",
+      "owner_id_claim": "repository_owner_id",
+      "ref_prefix": "refs/heads/",
+      "event_claim": "event_name",
+      "default_events": [
+        "push",
+        "workflow_dispatch",
+        "schedule"
+      ],
+      "extra_claims": {}
+    },
+    "gitlab": {
+      "default_issuer_url": null,
+      "repository_pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$",
+      "repository_claim": "project_path",
+      "repository_id_claim": "project_id",
+      "owner_id_claim": "namespace_id",
+      "ref_prefix": "",
+      "event_claim": "pipeline_source",
+      "default_events": [
+        "push",
+        "web",
+        "schedule"
+      ],
+      "extra_claims": {
+        "ref_type": "branch",
+        "ref_protected": "true"
+      }
+    }
+  }
+}
