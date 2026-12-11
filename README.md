@@ -1,6 +1,6 @@
-# Claude Org as Code
+# Claude Landing Zone
 
-**GitOps for your Claude organization.** Terraform + Terramate for Anthropic Claude: workspaces, members, spend limits, telemetry and keyless OIDC CI (GitHub Actions / GitLab CI), with drift detection and reviewed applies.
+**Your Claude organization as code.** A landing zone for Anthropic Claude, like an AWS landing zone for your Claude org: Terraform + Terramate for workspaces, members, spend limits, telemetry and keyless OIDC CI (GitHub Actions / GitLab CI), with guardrails, drift detection and reviewed applies.
 
 Manage an Anthropic (Claude) organization with Terraform: workspaces, members, service accounts, spend limits, org settings, and pipeline logins without stored keys. Built on the official provider [`anthropics/anthropic`](https://registry.terraform.io/providers/anthropics/anthropic/0.1.0/docs) (public beta) and the [Terramate CLI](https://terramate.io) for stacks.
 

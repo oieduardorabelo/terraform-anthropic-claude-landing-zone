@@ -1,4 +1,4 @@
-# Claude Org as Code pipeline (GitHub Actions). Same flow as .gitlab-ci.yml:
+# Claude Landing Zone pipeline (GitHub Actions). Same flow as .gitlab-ci.yml:
 # - PR: offline checks only. No login: the org:admin rule matches main only.
 # - Push to main: checks, plan every stack (environment claude-org-plan), save the plan.
 #   Apply runs in environment claude-org: add required reviewers there, so a person
