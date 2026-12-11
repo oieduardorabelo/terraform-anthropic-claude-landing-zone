@@ -1,32 +1,36 @@
 # Claude Landing Zone
 
-> **Example repo.** A simulated customer, "Acme", set up from the starter by following [docs/bootstrap.md](docs/bootstrap.md). Every organization, user, service account, bucket and repository ID here is fake. Nothing here has been applied to a real Claude organization. See [PR #1](../../pull/1) for a change the guardrails block.
+> **Example repo.** A made-up customer, "Acme", set up with [docs/bootstrap.md](docs/bootstrap.md). All organization, user, service account, bucket and repository IDs are fake. See [PR #1](../../pull/1) for a change the guardrails block.
 
-**Your Claude organization as code.** A landing zone for Anthropic Claude, like an AWS landing zone for your Claude org: Terraform + Terramate for workspaces, members, spend limits, telemetry and keyless OIDC CI (GitHub Actions / GitLab CI), with guardrails, drift detection and reviewed applies.
+**Your Claude organization as code.** Like an AWS landing zone, for Anthropic Claude. Manage workspaces, members, spend limits, telemetry and CI logins with Terraform + Terramate. Every change is reviewed. Nothing changes by hand.
 
-Built on the official provider [`anthropics/anthropic`](https://registry.terraform.io/providers/anthropics/anthropic/0.1.0/docs) (public beta) and the [Terramate CLI](https://terramate.io) for stacks.
+Built on the official Terraform provider [`anthropics/anthropic`](https://registry.terraform.io/providers/anthropics/anthropic/0.1.0/docs) and the [Terramate CLI](https://terramate.io).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/landing-zone-map-dark.svg">
   <img alt="AWS landing zone parts mapped to Claude Landing Zone parts: accounts to workspaces, SCPs to tier rules, IAM to members and OIDC, log archive to OpenTelemetry and Compliance API, KMS to customer-managed keys, drift detection to a daily drift plan" src="docs/diagrams/landing-zone-map.svg">
 </picture>
 
-## Status
+## Why use it
 
-- Provider pinned to `= 0.1.0` (public beta). Upgrade on purpose.
-- Tested against a live Claude Console org: plan, apply, second plan with no changes, import, destroy.
-- Not tested against a Claude Enterprise org (per-user spend limits).
-- Offline checks: `./scripts/check.sh`.
+- **One file to read.** All workspaces and members live in `workspaces.yaml`. Git history is your audit log.
+- **Guardrails, not good intentions.** Each workspace has a tier: `sandbox`, `dev` or `prod`. The tier sets the allowed roles, the color and the spend limit. A pull request that breaks a rule fails before review.
+- **No stored keys in CI.** Pipelines log in with their own OIDC token (GitHub Actions or GitLab CI). Tokens are short-lived.
+- **Safe applies.** A person reads the plan. CI applies that exact plan, nothing else.
+- **Drift is caught.** A daily plan fails if someone changed the org by hand.
+- **Hard to delete by mistake.** Workspaces, service accounts and federation rules have deletion protection on.
+- **Bring your existing org.** The import script reads your org and writes the config. The first plan imports it and changes nothing that exists.
 
-## Credentials
+## Tested
 
-- Terraform needs an `org:admin` login. On a laptop: `ant auth login --admin` (a person signs in once in the browser). In CI: the federation token (see [docs/bootstrap.md](docs/bootstrap.md)).
-- An Admin API key is not enough. The API refuses it for service accounts and federation.
+| Check | Result |
+|---|---|
+| Live Claude Console org | plan, apply, re-plan with no changes, import with no changes, destroy |
+| Offline (every pull request) | `terraform test` for each module and stack, Python tests for import, format and consistency checks |
+| CI pipelines | GitHub Actions and GitLab CI, both linted |
+| Claude Enterprise org | not tested yet (per-user spend limits) |
 
-## Remove a stack
-
-- Workspaces, service accounts, federation issuers and federation rules keep `deletion_protection = true`. `terraform destroy` fails until a reviewed change turns it off in the modules.
-- Set `compliance_api = "disabled"` and apply before you remove `org-baseline`. Destroy alone leaves the Compliance API on.
+Provider is pinned to `= 0.1.0` (public beta). Upgrade on purpose.
 
 ## How it works
 
@@ -35,8 +39,8 @@ Built on the official provider [`anthropics/anthropic`](https://registry.terrafo
   <img alt="Your Git repo (workspaces.yaml, policy.json, terramate.tm.hcl) is planned by Terraform and Terramate modules (policy, workspace, ci-federation, org-baseline) and applied to the Claude organization (workspaces, members, spend limits, compliance, telemetry, webhooks, CMEK, keyless logins)" src="docs/diagrams/how-it-works.svg">
 </picture>
 
-- **One setting per workspace: its `tier`** (`sandbox`, `dev`, `prod`). The tier decides the allowed member roles, the color and the spend limit. The rules live in `modules/policy/policy.json`. Terraform and the import script both read that file.
-- **Plan decides spend limits.** Enterprise orgs: per-user limits. Console orgs: none by default, because workspace limits through the API are early access. Set `console` to `workspace` in `policy.json` once Anthropic enables it for the org.
+- Tier rules live in one file: `modules/policy/policy.json`. Terraform and the import script both read it.
+- Spend limits depend on the org type. Enterprise: per-user limits. Console: none by default, because workspace limits in the API are early access. Set `console` to `workspace` in `policy.json` when Anthropic turns it on for your org.
 
 ## Every change: reviewed twice, applied once
 
@@ -45,42 +49,53 @@ Built on the official provider [`anthropics/anthropic`](https://registry.terrafo
   <img alt="Pipeline: edit workspaces.yaml, open a pull request, the offline check runs. A broken tier rule blocks the PR. Otherwise review and merge to main, plan every stack and save the plan, a person approves, CI applies that exact plan. CI logs in with its OIDC token through a federation rule, no stored keys. A daily plan fails on drift." src="docs/diagrams/pipeline.svg">
 </picture>
 
-| Event | Runs | Org login |
+| When | What runs | Logs in to the org |
 |---|---|---|
 | Pull request | `scripts/check.sh` | no |
-| Push to protected `main` | checks, plan every stack, save the plan | yes |
-| Manual, after a person reads the plan | apply that exact plan | yes |
-| Daily schedule | plan, fail on drift | yes |
+| Merge to `main` | checks, plan every stack, save the plan | yes |
+| A person approves the plan | apply that exact plan | yes |
+| Every day | plan, fail on drift | yes |
 
-- **Login without keys.** A person creates one `org:admin` federation rule in the Claude Console, once. Terraform can't create one. After that, CI exchanges its own OIDC token for a short-lived token. See [docs/bootstrap.md](docs/bootstrap.md).
-- This repo uses GitHub Actions (`.github/workflows/claude-org.yml`). The starter also ships a GitLab CI pipeline with the same steps.
+This repo uses GitHub Actions (`.github/workflows/claude-org.yml`). The starter also has GitLab CI with the same steps.
+
+## Credentials
+
+- Terraform needs an `org:admin` login.
+  - Laptop: `ant auth login --admin`. A person signs in once in the browser.
+  - CI: the federation token. A person creates one `org:admin` federation rule in the Claude Console, once. See [docs/bootstrap.md](docs/bootstrap.md).
+- An Admin API key is not enough. The API refuses it for service accounts and federation.
+
+## Start
+
+1. Follow [docs/bootstrap.md](docs/bootstrap.md): Console setup, CI variables and your `live/<customer>` folder.
+2. New org: edit `live/<customer>/org/workspaces.yaml`. Existing org: run [scripts/import-existing](scripts/import-existing/README.md).
+3. Merge to `main`, read the plan, approve the apply.
 
 ## Layout
 
 ```
 modules/
-  policy/          policy.json: tiers, roles, spend scope per plan. The one source of rules.
-  workspace/       one workspace + members + service accounts (+ spend limit when the plan allows)
-  org-baseline/    compliance API, OpenTelemetry destination, org webhook, CMEK, per-user spend limits
-  ci-federation/   a pipeline identity for one workspace (GitHub or GitLab OIDC, workspace:developer)
+  policy/          policy.json: tiers, roles, spend limits per org type. The one source of rules.
+  workspace/       one workspace + members + service accounts (+ spend limit when allowed)
+  org-baseline/    Compliance API, OpenTelemetry, org webhook, CMEK, per-user spend limits
+  ci-federation/   a CI identity for one workspace (GitHub or GitLab OIDC)
 live/acme/
   config.tm.hcl    Acme's choices: S3 state, GitHub CI
   org/             a Terramate stack: workspaces.yaml + main.tf + tests
-terramate.tm.hcl   one source for the provider pin, backend (gitlab | s3), provider block and shared values
+terramate.tm.hcl   provider version, state backend (gitlab | s3) and shared values, in one place
 scripts/
-  check.sh             the offline gate (same command locally and in CI)
-  check_consistency.py values that CI files and Terramate must share
-  ci/anthropic-login.sh  CI OIDC token -> Anthropic federation profile
-  import-existing/     bring an existing org under Terraform
-schema/            the provider schema (source of truth for argument names) and its lock file
-docs/              bootstrap runbook, diagrams (.excalidraw sources + SVG)
+  check.sh               offline checks (same command on your laptop and in CI)
+  check_consistency.py   values that CI files and Terramate must share
+  ci/anthropic-login.sh  CI OIDC token -> Anthropic login
+  import-existing/       bring an existing org under Terraform
+schema/            provider schema (the source for argument names) and lock file
+docs/              bootstrap runbook, diagrams (.excalidraw + SVG)
 ```
 
-## Start
+## Remove a stack
 
-1. Follow [docs/bootstrap.md](docs/bootstrap.md): the Console setup, the CI variables and your `live/<customer>` folder.
-2. New org: edit `live/<customer>/org/workspaces.yaml`. Existing org: run [scripts/import-existing](scripts/import-existing/README.md).
-3. Merge to `main`, read the plan, approve the apply.
+- Deletion protection is on, so `terraform destroy` fails. Turn it off in the modules in a reviewed change first.
+- Set `compliance_api = "disabled"` and apply before you remove `org-baseline`. Destroy alone leaves the Compliance API on.
 
 ## Develop
 
@@ -92,16 +107,16 @@ Needs Terraform >= 1.11, Terramate 0.17, Python 3.10+. No Anthropic credentials.
 
 Rules for changes: [CONVENTIONS.md](CONVENTIONS.md). Module docs: `modules/*/README.md`.
 
-Diagrams: open the `.excalidraw` files in [excalidraw.com](https://excalidraw.com) to edit. SVGs are rendered with the official [Excalidraw CLI](https://github.com/excalidraw/cli) (`excalidraw check`, then `excalidraw render --theme light|dark`).
+Diagrams: edit the `.excalidraw` files in [excalidraw.com](https://excalidraw.com). Render with the [Excalidraw CLI](https://github.com/excalidraw/cli): `excalidraw check`, then `excalidraw render --theme light|dark`.
 
-## Not covered (yet)
+## Not covered
 
 | Not covered | Why |
 |---|---|
-| SSO/SCIM setup, Claude Code managed settings, org invites | No provider resources. Config lifecycle is a separate build. |
-| RBAC groups | They need an Enterprise Admin API key with RBAC scopes, and CI logs in with an org:admin federation token. |
-| Managed Agents resources | They need a separate identity and a separate state (agent state holds prompts). Planned for later. |
-| The `ci-federation` rule | It matches repo and branch names only. ID claims and event pinning come later. The org-admin rule in the bootstrap runbook already uses ID claims. |
+| SSO/SCIM, Claude Code managed settings, org invites | The provider has no resources for them. |
+| RBAC groups | They need an Enterprise Admin API key with RBAC scopes. CI logs in with an `org:admin` federation token. |
+| Managed Agents | They need their own identity and their own state (agent state holds prompts). |
+| Strict CI rule for workspaces | `ci-federation` rules match repo and branch names only. The `org:admin` rule in the bootstrap runbook uses ID claims. |
 
 ## License
 
