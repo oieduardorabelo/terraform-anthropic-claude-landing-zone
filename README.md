@@ -126,7 +126,7 @@ docs/              bootstrap runbook, diagrams (.excalidraw + SVG)
 
 ## Develop
 
-Needs Terraform >= 1.11, Terramate 0.17, Bun >= 1.2. No packages to install: TypeScript for the type check comes from `bun x`, at the version pinned in CI. No Anthropic credentials.
+Needs Terraform >= 1.11, Terramate 0.17, Bun >= 1.2, [betterleaks](https://github.com/betterleaks/betterleaks) (secret scan of every commit). No packages to install: TypeScript for the type check comes from `bun x`, at the version pinned in CI. No Anthropic credentials.
 
 ```sh
 ./scripts/check.sh

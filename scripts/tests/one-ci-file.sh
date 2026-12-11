@@ -11,9 +11,7 @@ fi
 
 for drop in .github/workflows/claude-org.yml .gitlab-ci.yml; do
   tmp="$(mktemp -d)"
-  git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do
-    [ -e "$f" ] && printf '%s\0' "$f"
-  done | tar --null -T - -cf - | tar -xf - -C "$tmp"
+  scripts/lib/copy-commit-files.sh "$tmp"
   rm -f "$tmp/$drop"
   (
     cd "$tmp"

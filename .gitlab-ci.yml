@@ -11,6 +11,8 @@ variables:
   TERRAMATE_VERSION: "0.17.4"
   BUN_VERSION: "1.4.5"
   TYPESCRIPT_VERSION: "7.0.2"
+  BETTERLEAKS_VERSION: "1.10.1"
+  BETTERLEAKS_SHA256: "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"
   TF_IN_AUTOMATION: "1"
   # GitLab-managed state. Writing state needs the Maintainer role of the user
   # who started the job: only Maintainers merge to main (docs/bootstrap.md).
@@ -55,12 +57,15 @@ stages: [check, plan, apply]
 
 check:
   stage: check
+  variables:
+    GIT_DEPTH: "0" # betterleaks scans every commit
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - *on_protected_main
   script:
     # Bun runs the scripts/ type check and tests. Only this job needs it.
     - curl -sSLo /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64-musl.zip" && unzip -ojq /tmp/bun.zip -d /usr/local/bin
+    - ./scripts/ci/install-betterleaks.sh
     - ./scripts/check.sh
 
 plan:

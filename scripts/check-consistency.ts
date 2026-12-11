@@ -18,7 +18,9 @@ const AUDIENCE: Record<Source, RegExp> = {
   github: /ANTHROPIC_OIDC_AUDIENCE:\s*(\S+)/g,
 };
 const CI: readonly Source[] = ["gitlab", "github"];
-const VERSIONS = ["TERRAFORM_VERSION", "TERRAMATE_VERSION", "BUN_VERSION", "TYPESCRIPT_VERSION"] as const;
+const VERSIONS = [
+  "TERRAFORM_VERSION", "TERRAMATE_VERSION", "BUN_VERSION", "TYPESCRIPT_VERSION", "BETTERLEAKS_VERSION", "BETTERLEAKS_SHA256",
+] as const;
 
 const findAll = (text: string, re: RegExp) => [...text.matchAll(re)].map((m) => m[1] ?? "");
 const sameSet = (a: string[], b: string[]) => {

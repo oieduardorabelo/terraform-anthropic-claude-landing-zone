@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The full offline gate. Same command locally and in both CI pipelines.
-# Needs: terraform, terramate, bun, git. No Anthropic credentials.
+# Needs: terraform, terramate, bun, betterleaks, git. No Anthropic credentials.
 # TypeScript for the type check comes from `bun x` at the version CI pins.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,13 +21,15 @@ if [ -n "$dupes" ]; then
   exit 1
 fi
 
-echo "== no secrets in files git would commit"
-# Anthropic API/Admin keys and OAuth tokens (sk-ant-<kind><nn>-...), private keys.
-# Tracked and untracked files; .gitignore'd files (.anthropic/, state) are skipped.
-if git grep -nIE --untracked 'sk-ant-[a-z]+[0-9]{2}-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ; then
-  echo "secret-like value above: remove it (and rotate it if it was real)" >&2
-  exit 1
-fi
+echo "== no secrets (betterleaks: every commit, then files git would commit)"
+# betterleaks rules include Anthropic API and Admin keys. False positives:
+# .betterleaksignore (old commits) or a `betterleaks:allow` comment on the line.
+# CI clones full history (fetch-depth: 0 / GIT_DEPTH: 0) so every commit is scanned.
+betterleaks git . --no-banner --redact --log-level warn
+secret_tmp="$(mktemp -d)"
+scripts/lib/copy-commit-files.sh "$secret_tmp"
+betterleaks dir "$secret_tmp" --no-banner --redact --log-level warn || { rm -rf "$secret_tmp"; echo "secret above: remove it, and rotate it if it was real" >&2; exit 1; }
+rm -rf "$secret_tmp"
 
 echo "== values shared by CI and Terramate are equal"
 bun scripts/check-consistency.ts
