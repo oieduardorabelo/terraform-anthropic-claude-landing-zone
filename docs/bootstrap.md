@@ -23,17 +23,20 @@ An org admin of the customer's Claude org, with a Maintainer of the GitLab proje
 
 ## Steps
 
-0. **Create the customer repo from the starter.** Copy the files, not the history:
+0. **Create the customer repo from this repo.** Copy the files, not the history:
    ```sh
-   git -C <starter> archive --format=tar HEAD | tar -x -C <new-repo>
+   git clone --depth 1 https://github.com/oieduardorabelo/terraform-anthropic-claude-landing-zone.git starter
+   git -C starter archive --format=tar HEAD | tar -x -C <new-repo>
    ```
    Then, in the new repo:
    - Keep one pipeline: delete `.gitlab-ci.yml` (GitHub) or `.github/` (GitLab).
-   - Move `live/example` to `live/<customer>` (step 6).
+   - Move the example `live/acme` to `live/<customer>` (step 6).
+   - Delete `LICENSE` or keep it, your choice (MIT).
 1. **Repo ready.**
    - `main` is protected. Only Maintainers can merge (GitLab-managed state needs the Maintainer role of the user who starts the job).
    - GitLab: a protected environment `claude-org` with required approval (Operate > Environments).
    - GitHub: environments `claude-org-plan` (deployment branch: `main`) and `claude-org` (deployment branch: `main`, required reviewers). State credentials: see step 6.
+   - **GitHub plan:** on a private repo, required reviewers and branch protection need a paid plan (Team or Enterprise for an org, Pro for a personal account). Without them, anyone with write access can push to `main`, and `apply` runs with no person in between. Don't create the org-admin rule on a repo without both.
    - Until step 5 is done, the pipelines run only the offline checks. The org jobs skip themselves when `ANTHROPIC_FEDERATION_RULE_ID` is not set.
 2. **Console: add the issuer.**
    - GitLab: issuer URL = your GitLab base URL, exactly as in the token `iss` claim (for example `https://gitlab.example.com`).
@@ -60,7 +63,7 @@ An org admin of the customer's Claude org, with a Maintainer of the GitLab proje
    - `ANTHROPIC_FEDERATION_RULE_ID` (`fdrl_...`)
    - `ANTHROPIC_SERVICE_ACCOUNT_ID` (`svac_...`)
    - GitLab: protected variables, so only `main` sees them. GitHub: repo variables are fine. They are only IDs, and the rule match is what protects the org.
-6. **Repo config.** **Move** (don't copy) `live/example` to `live/<customer>`. Then, in the moved stack:
+6. **Repo config.** **Move** (don't copy) `live/acme` to `live/<customer>`. Then, in the moved stack:
    - set a new stack `id` (`uuidgen | tr A-Z a-z`) and a new stack `name` in `org/stack.tm.hcl`. The name is part of the state address, so two stacks with one name would share state. `scripts/check.sh` fails on duplicate ids or names.
    - set `anthropic_organization_id`, the CI values and the state location in `live/<customer>/config.tm.hcl`. `state_backend` is `gitlab` (GitLab-managed state) or `s3` (an S3 bucket; Terramate stops with an error on any other value). For `s3` on GitHub, set the `AWS_STATE_ROLE_ARN` and `AWS_REGION` repo variables; the workflow logs in to AWS with GitHub OIDC.
    - run `terramate generate` and commit, together with `org/.terraform.lock.hcl`.

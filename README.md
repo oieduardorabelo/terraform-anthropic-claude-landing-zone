@@ -1,6 +1,6 @@
 # Claude Landing Zone
 
-> **Example repo.** A made-up customer, "Acme", set up with [docs/bootstrap.md](docs/bootstrap.md). All organization, user, service account, bucket and repository IDs are fake. See [PR #1](../../pull/1) for a change the guardrails block.
+> **Starter + example.** Copy this repo to start ([docs/bootstrap.md](docs/bootstrap.md)). `live/acme` is a made-up customer: all its IDs are fake. Replace it with your own. See [PR #1](../../pull/1) for a change the guardrails block.
 
 **Your Claude organization as code.** Like an AWS landing zone, for Anthropic Claude. Manage workspaces, members, spend limits, telemetry and CI logins with Terraform + Terramate. Every change is reviewed. Nothing changes by hand.
 
@@ -56,7 +56,7 @@ Provider is pinned to `= 0.1.0` (public beta). Upgrade on purpose.
 | A person approves the plan | apply that exact plan | yes |
 | Every day | plan, fail on drift | yes |
 
-This repo uses GitHub Actions (`.github/workflows/claude-org.yml`). The starter also has GitLab CI with the same steps.
+Both pipelines are included, with the same steps: GitHub Actions (`.github/workflows/claude-org.yml`) and GitLab CI (`.gitlab-ci.yml`). Keep the one you use.
 
 ## Credentials
 
@@ -90,6 +90,8 @@ scripts/
   import-existing/       bring an existing org under Terraform
 schema/            provider schema (the source for argument names) and lock file
 docs/              bootstrap runbook, diagrams (.excalidraw + SVG)
+.github/workflows/ GitHub Actions pipeline
+.gitlab-ci.yml     GitLab CI pipeline
 ```
 
 ## Remove a stack
