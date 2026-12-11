@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Add workspace members and service account memberships to org.json.
 
-Provider anthropic 0.1.0 has no data source for these, so this script reads
+Provider anthropic 0.1.0 has no data source for these (upstream PR
+https://github.com/anthropics/terraform-provider-anthropic/pull/12 adds them),
+so this script reads
 them from the Admin API (read-only GET calls):
   GET /v1/organizations/workspaces/{workspace_id}/members
   GET /v1/organizations/workspaces/{workspace_id}/service_accounts
@@ -28,10 +30,18 @@ from typing import Callable
 API_VERSION = "2023-06-01"
 PAGE_LIMIT = 100
 
-# One table: org.json field -> (API path suffix, fields kept from each item).
+# The two endpoints page differently. One entry per paging style:
+# (query param for the next page, function that reads the next cursor or None).
+PAGING = {
+    "after_id": ("after_id", lambda page: page.get("last_id") if page.get("has_more") else None),
+    "cursor": ("page", lambda page: page.get("next_page")),
+}
+
+# One table: org.json field -> (API path suffix, paging style, fields kept from each item).
+# `implicit` is null, not false, for an explicit membership.
 MEMBERSHIPS = {
-    "members": ("members", ("user_id", "workspace_role")),
-    "service_accounts": ("service_accounts", ("service_account_id", "workspace_role", "implicit")),
+    "members": ("members", "after_id", ("user_id", "workspace_role")),
+    "service_accounts": ("service_accounts", "cursor", ("service_account_id", "workspace_role", "implicit")),
 }
 
 Getter = Callable[[str], dict]
@@ -49,17 +59,18 @@ def http_getter(base_url: str, token: str) -> Getter:
     return get
 
 
-def list_all(get: Getter, path: str) -> list[dict]:
-    """Follow `has_more` / `last_id` pages."""
+def list_all(get: Getter, path: str, paging: str) -> list[dict]:
+    """Follow pages in the endpoint's paging style (see PAGING)."""
+    param, next_cursor = PAGING[paging]
     items: list[dict] = []
-    after = None
+    cursor = None
     while True:
-        query = {"limit": PAGE_LIMIT, **({"after_id": after} if after else {})}
+        query = {"limit": PAGE_LIMIT, **({param: cursor} if cursor else {})}
         page = get(f"{path}?{urllib.parse.urlencode(query)}")
         items.extend(page.get("data") or [])
-        if not page.get("has_more") or not page.get("last_id"):
+        cursor = next_cursor(page)
+        if not cursor:
             return items
-        after = page["last_id"]
 
 
 def fill(org: dict, get: Getter) -> dict:
@@ -67,8 +78,8 @@ def fill(org: dict, get: Getter) -> dict:
         if ws.get("is_default"):
             continue  # generate.py skips the default workspace
         ws_path = f"/v1/organizations/workspaces/{urllib.parse.quote(ws['id'], safe='')}"
-        for field, (suffix, keep) in MEMBERSHIPS.items():
-            items = list_all(get, f"{ws_path}/{suffix}")
+        for field, (suffix, paging, keep) in MEMBERSHIPS.items():
+            items = list_all(get, f"{ws_path}/{suffix}", paging)
             ws[field] = [{k: item.get(k) for k in keep if k in item} for item in items]
     return org
 
