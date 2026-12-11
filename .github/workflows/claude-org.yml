@@ -32,6 +32,8 @@ concurrency:
 env:
   TERRAFORM_VERSION: "1.17.3"
   TERRAMATE_VERSION: "0.17.4"
+  BUN_VERSION: "1.4.5"
+  TYPESCRIPT_VERSION: "7.0.2"
   TF_IN_AUTOMATION: "1"
   ANTHROPIC_OIDC_AUDIENCE: https://api.anthropic.com # = global.anthropic_oidc_audience
 
@@ -48,6 +50,9 @@ jobs:
       - uses: terramate-io/terramate-action@v2
         with:
           version: ${{ env.TERRAMATE_VERSION }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - name: Offline checks (scripts/check.sh)
         run: ./scripts/check.sh
 
