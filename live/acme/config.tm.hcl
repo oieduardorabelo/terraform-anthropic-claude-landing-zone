@@ -1,4 +1,4 @@
-# Acme Corp Claude org (SIMULATION: all IDs are fake).
+# Acme Corp Claude Platform org (SIMULATION: all IDs are fake).
 globals {
   anthropic_organization_id = "11111111-2222-3333-4444-555555555555"
 

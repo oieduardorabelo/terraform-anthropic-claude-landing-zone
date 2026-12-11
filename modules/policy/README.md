@@ -27,7 +27,7 @@ Single source of truth for org rules. No resources. The rules live in `policy.js
 Default spend scopes:
 
 - `enterprise` => `user` (limits per user, set in `org-baseline`).
-- `console` => `none` (no spend limits). Workspace spend limits through the API are early access on Console orgs. Set `console` to `workspace` only after Anthropic enables workspace limits through the API for your org.
+- `console` => `none` (no spend limits). Workspace spend limits through the API are early access on Claude Platform orgs (`console`). Set `console` to `workspace` only after Anthropic enables workspace limits through the API for your org.
 
 Tier rules (placeholders, edit `policy.json`):
 

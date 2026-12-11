@@ -19,7 +19,7 @@ The org-admin rule matches **only** the protected `main` branch, so code on any 
 
 ## Who
 
-An org admin of the customer's Claude org, with a Maintainer of the GitLab project (or an admin of the GitHub repo).
+An org admin of the customer's Claude Platform org, with a Maintainer of the GitLab project (or an admin of the GitHub repo).
 
 ## Steps
 
