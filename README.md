@@ -1,10 +1,10 @@
 # Claude Landing Zone
 
+> **Example repo.** A simulated customer, "Acme", set up from the starter by following [docs/bootstrap.md](docs/bootstrap.md). Every organization, user, service account, bucket and repository ID here is fake. Nothing here has been applied to a real Claude organization. See [PR #1](../../pull/1) for a change the guardrails block.
+
 **Your Claude organization as code.** A landing zone for Anthropic Claude, like an AWS landing zone for your Claude org: Terraform + Terramate for workspaces, members, spend limits, telemetry and keyless OIDC CI (GitHub Actions / GitLab CI), with guardrails, drift detection and reviewed applies.
 
 Manage an Anthropic (Claude) organization with Terraform: workspaces, members, service accounts, spend limits, org settings, and pipeline logins without stored keys. Built on the official provider [`anthropics/anthropic`](https://registry.terraform.io/providers/anthropics/anthropic/0.1.0/docs) (public beta) and the [Terramate CLI](https://terramate.io) for stacks.
-
-Pitch for customers: [docs/one-pager.md](docs/one-pager.md).
 
 ## Status
 
@@ -28,7 +28,7 @@ scripts/
   ci/anthropic-login.sh  CI OIDC token -> Anthropic federation profile
   import-existing/     bring an existing org under Terraform
 schema/            the provider schema (source of truth for argument names) and its lock file
-docs/              bootstrap runbook, one-pager
+docs/              bootstrap runbook
 ```
 
 ## How it works

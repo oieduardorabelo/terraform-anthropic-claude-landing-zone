@@ -29,7 +29,6 @@ An org admin of the customer's Claude org, with a Maintainer of the GitLab proje
    ```
    Then, in the new repo:
    - Keep one pipeline: delete `.gitlab-ci.yml` (GitHub) or `.github/` (GitLab).
-   - Delete `docs/one-pager.md` (Mantel sales material, not for the customer).
    - Move `live/example` to `live/<customer>` (step 6).
 1. **Repo ready.**
    - `main` is protected. Only Maintainers can merge (GitLab-managed state needs the Maintainer role of the user who starts the job).

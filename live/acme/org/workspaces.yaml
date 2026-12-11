@@ -15,7 +15,7 @@ workspaces:
       user_01AcmeCarlaPaymentsDev000: workspace_developer
       user_01AcmeBrunoEngineer000000: workspace_restricted_developer
     ci:
-      repository: acme-corp/payments-agents
+      repository: acme-example/payments-agents
       branch: main
   payments-prod:
     name: Payments Prod
